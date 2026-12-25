@@ -7,4 +7,4 @@ window.KONFIG = {
 };
 
 // Angka yang tampil di halaman depan. Kalau iuran berubah, ubah juga di menu Setelan aplikasi.
-window.DEPAN = { pokok: 200000, wajib: 100000, kadeudeuh: 15000, sosial: 15000, bunga: 10, provPersen: 2, provMin: 10000, provMax: 100000, maksPinjam: 5000000 };
+window.DEPAN = { pokok: 200000, wajib: 100000, kadeudeuh: 15000, sosial: 15000, bunga: 10, provPersen: 1, provMin: 10000, provMax: 100000, maksPinjam: 5000000 };

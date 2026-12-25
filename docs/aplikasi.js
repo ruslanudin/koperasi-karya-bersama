@@ -22,7 +22,7 @@ const AKUN={101:'Kas umum',102:'Bank',103:'Kas pinjaman',110:'Piutang pinjaman a
 401:'Bunga pinjaman',402:'Provisi pinjaman',403:'Denda',409:'Pendapatan lain',
 501:'Jasa simpanan',502:'Gaji dan honor',503:'Alat tulis dan administrasi',504:'Listrik, air, dan internet',505:'Rapat dan RAT',506:'Penyusutan',507:'Kerugian piutang',508:'Pajak',509:'Beban lain'};
 const SIMP={pokok:301,wajib:302,kdd:231,sosial:230,sukarela:201},NS={pokok:'Uang pokok',wajib:'Uang wajib',kdd:'Kadeudeuh (KDD)',sosial:'Dana sosial',sukarela:'Simpanan sukarela'},TABUNG=['pokok','wajib','sukarela'],BULANAN=['wajib','kdd','sosial'];
-const DEF={nama:'Koperasi Karya Bersama',bunga:10,provPersen:2,provMin:10000,provMax:100000,maksPinjam:5000000};
+const DEF={nama:'Koperasi Karya Bersama',bunga:10,provPersen:1,provMin:10000,provMax:100000,maksPinjam:5000000};
 const URUS=[['ketua','Ketua'],['bendahara','Bendahara'],['sekretaris','Sekretaris']];
 const provisi=p=>p?Math.min(st('provMax'),Math.max(st('provMin'),num(p*st('provPersen')/100000)*1000)):0;
 const st=k=>S.setelan[k]??DEF[k],kop=a=>a?.tipe!=='sosial';
