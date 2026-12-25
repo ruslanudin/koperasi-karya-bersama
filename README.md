@@ -25,6 +25,8 @@ Nama menu Supabase kadang berubah sedikit; cari yang paling mirip.
 2. Beri nama persis `kelola-akun`.
 3. Ganti isinya dengan `supabase/functions/kelola-akun/index.ts`, lalu **Deploy**. Biarkan pemeriksaan JWT tetap menyala.
 
+Supaya tombol **Daftar** di halaman depan berfungsi, jalankan juga `supabase/4-pendaftaran.sql`. Permohonan muncul di menu **Akun anggota** dan baru menjadi anggota setelah pengurus menekan **Terima**.
+
 ## 4. Sambungkan dan terbitkan webnya
 
 1. Di Supabase, salin alamat proyek dan kunci **publishable** (tombol **Connect** atau **Project Settings > API Keys**).

@@ -43,3 +43,13 @@ table.iu td{padding:5px 3px}.iu input{padding-inline:6px}.iu th{padding-inline:3
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:4px;display:flex;gap:10px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 32px)}#toast[hidden]{display:none}#toast button{background:none;color:inherit;border-color:currentColor}
 
 .masuk{max-width:440px;margin:auto;width:100%}#akunku{margin-top:8px}#akunku:empty{display:none}#akunku button{background:none;color:#fff;border-color:#ffffff80;min-height:44px;font-size:14px}code{font-size:16px}
+
+/* halaman depan */
+html{scroll-padding-top:16px}nav a{flex:none;color:#fff;text-decoration:none;border-radius:4px 4px 0 0;padding:10px 14px;font-weight:500}nav a[aria-current]{background:var(--bg);color:var(--ink)}main a:not(.tb){color:var(--link)}
+#akunku a,.tb{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:4px;border:1px solid #ffffff90;color:#fff;text-decoration:none;font-weight:500}#akunku a.isi,.buka .tb:not(.garis){background:#fff;color:#1240e0;border-color:#fff}.tb.biru{background:var(--cob);border-color:var(--cob)}
+.buka{margin:-24px calc(50% - 50vw) 0;padding:clamp(32px,5vw,64px) max(16px,3vw,calc(50vw - 583px));background:var(--cob);color:#fff;display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:center}.buka>div:first-child{display:grid;gap:18px}.buka h2{font-size:clamp(32px,4.6vw,50px);line-height:1.05}.buka p{font-size:17px}
+.kartu{background:var(--bg);color:var(--ink);padding:22px;border-radius:6px;display:grid;gap:14px}.kartu .big{font-size:36px}.kartu p{font-size:14px}.kartu input[type=range]{padding:0;border:0;accent-color:var(--cob)}#sm_h{display:grid;gap:8px}
+.balok{display:flex;height:16px;gap:2px}.balok i{background:var(--cob)}.balok b{flex:1;background:#ff7a59}
+.two>ol{align-content:start}
+.empat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));background:var(--zone)}.empat>div{padding:20px;box-shadow:0 0 0 .5px var(--line);display:grid;gap:8px;align-content:start}
+@media(min-width:760px){header .w{position:relative}#akunku:has(a){position:absolute;top:12px;right:max(16px,3vw);margin:0}}

@@ -5,3 +5,6 @@ window.KONFIG = {
   kunci: 'sb_publishable_PZni5Vr5FP-lIoPSZLTPtw_W03TffDc',  // contoh: sb_publishable_...
   domain: 'anggota.karyabersama.internal'
 };
+
+// Angka yang tampil di halaman depan. Kalau iuran berubah, ubah juga di menu Setelan aplikasi.
+window.DEPAN = { pokok: 200000, wajib: 100000, kadeudeuh: 15000, sosial: 15000, bunga: 10, provMin: 25000, provMax: 100000 };

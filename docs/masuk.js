@@ -3,26 +3,51 @@
 {
 const K=window.KONFIG||{},siap=/^https:\/\//.test(K.url||'')&&!/ISI/.test(K.kunci||'ISI');
 const sb=siap?window.supabase.createClient(K.url,K.kunci):null;
-let saya=null,jalan=false,AK=[],HASIL=[];
+let saya=null,jalan=false,AK=[],HASIL=[],DF=[];
+
+/* ---------- halaman depan ---------- */
+const D=window.DEPAN,MENU=[['beranda','Beranda'],['layanan','Layanan'],['simulasi','Simulasi pinjaman'],['bergabung','Cara bergabung']];
+let tampil='',ketMasuk='';
+function depan(){if(jalan)return;const h=location.hash.slice(1),v=siap&&(h==='masuk'||h==='daftar')?h:'depan';
+ $('info').innerHTML='';$('judul').textContent='Koperasi Karya Bersama';$('sub').textContent='Simpan pinjam dan dana sosial';$('urus').textContent='';
+ $('akunku').innerHTML=siap?`<a href="#masuk"${v==='masuk'?' aria-current="page"':''}>Masuk</a><a href="#daftar" class="isi"${v==='daftar'?' aria-current="page"':''}>Daftar</a>`:'';
+ $('nav').innerHTML=MENU.map(([k,n])=>`<a href="#${k}"${v==='depan'&&k===(h||'beranda')?' aria-current="page"':''}>${n}</a>`).join('');
+ if(v!==tampil){tampil=v;v==='masuk'?halamanMasuk(ketMasuk):v==='daftar'?halamanDaftar():beranda();ketMasuk=''}
+ if(v==='depan'&&h&&h!=='beranda')$(h)?.scrollIntoView();else scrollTo(0,0)}
+addEventListener('hashchange',depan);
+function beranda(){const L4=[['Simpanan','Uang pokok sekali di awal, lalu uang wajib setiap bulan. Saldonya bisa dilihat kapan saja.'],['Pinjaman',`Bunga ${D.bunga}% dari total pinjaman, sama besar berapa kali pun angsurannya.`],['Dana sosial','Bantuan untuk anggota dan keluarga saat sakit, berduka, atau menikah. Terbuka juga untuk non-anggota koperasi.'],['Dana Kadeudeuh','Iuran bulanan khusus anggota koperasi, dicatat terpisah dari simpanan.']];
+ const I=[['Uang pokok','sekali di awal',D.pokok,'–'],['Uang wajib','per bulan',D.wajib,'–'],['Dana Kadeudeuh','per bulan',D.kadeudeuh,'–'],['Dana sosial','per bulan',D.sosial,D.sosial]];
+ $('main').innerHTML=`<div class="buka" id="simulasi"><div><h2>Simpan bersama, pinjam dengan hitungan yang jelas</h2><p>Coba hitung angsuran sebelum meminjam. Setelah masuk, Anda bisa melihat simpanan dan pinjaman sendiri.</p>${siap?'<div class="row"><a class="tb" href="#daftar">Daftar sekarang</a><a class="tb garis" href="#masuk">Masuk</a></div>':''}</div>
+ <form id="fsim" class="kartu"><h3>Simulasi pinjaman</h3><label>Jumlah pinjaman (Rp)<input id="sm_p" data-uang inputmode="numeric" autocomplete="off" value="5.000.000"></label><label>Berapa kali angsuran: <output id="sm_o">3</output><input id="sm_n" type="range" min="1" max="12" value="3"></label><div id="sm_h" aria-live="polite"></div></form></div>
+ <section id="layanan"><h2>Layanan</h2><div class="empat">${L4.map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div></section>
+ <section id="bergabung"><h2>Cara bergabung</h2><div class="two"><ol><li>Tekan Daftar, lalu isi nama dan nomor telepon.</li><li>Pengurus memeriksa pendaftaran Anda.</li><li>Anda menerima nomor anggota dan kata sandi dari pengurus.</li><li>Masuk, lalu ganti kata sandinya.</li></ol><div><table><thead><tr><th>Iuran (Rp)</th><th class="n">Anggota koperasi</th><th class="n">Dana sosial saja</th></tr></thead><tbody>${I.map(x=>`<tr><td>${x[0]}<br><span class="mut">${x[1]}</span></td><td class="n">${fmt(x[2])}</td><td class="n">${typeof x[3]==='number'?fmt(x[3]):x[3]}</td></tr>`).join('')}</tbody></table></div></div>${siap?'<div><a class="tb biru" href="#daftar">Daftar sekarang</a></div>':'<div><button class="u" id="cobaContoh">Lihat aplikasi dengan data contoh</button></div>'}</section>`;
+ const hit=()=>{const po=uang('sm_p'),n=+$('sm_n').value,b=num(po*D.bunga/100);$('sm_o').textContent=n+' kali';$('sm_h').innerHTML=po?`<div class="mut">Bayar tiap bulan</div><div class="big">${rp(Math.ceil((po+b)/n))}</div><div class="balok"><i style="width:${100/(1+D.bunga/100)}%"></i><b></b></div><div class="row sp"><span>Pokok ${rp(po)}</span><span>Bunga ${rp(b)}</span></div><p class="mut">Total kembali ${rp(po+b)}. Ada provisi ${rp(D.provMin)} sampai ${rp(D.provMax)} per pinjaman. Persetujuan tetap dari pengurus.</p>`:'<p class="mut">Isi jumlah pinjaman.</p>'};
+ $('fsim').oninput=()=>setTimeout(hit);$('fsim').onsubmit=e=>e.preventDefault();hit();
+ if(!siap)$('cobaContoh').onclick=()=>{status='nihil';mulai();X.demo()}}
+
+/* ---------- daftar: permohonan yang disetujui pengurus ---------- */
+function halamanDaftar(){$('main').innerHTML=`<form id="fdaftar" class="zone masuk"><h2>Daftar</h2><label>Nama lengkap<input id="d_nama" autocomplete="name" maxlength="100"></label><label>Nomor WhatsApp<input id="d_telp" type="tel" autocomplete="tel" maxlength="20"><small>Pengurus mengirim nomor anggota dan kata sandi ke nomor ini.</small></label><label>Alamat atau tempat bertugas<input id="d_alamat" maxlength="200"></label><label>Ikut sebagai<select id="d_tipe"><option value="koperasi">Anggota koperasi</option><option value="sosial">Peserta dana sosial saja</option></select></label><p class="mut">Data ini hanya dilihat pengurus untuk memproses pendaftaran.</p><p id="d_g" class="bad" role="alert"></p><button class="u">Kirim pendaftaran</button><p>Sudah punya akun? <a href="#masuk">Masuk</a></p></form>`;
+ $('fdaftar').onsubmit=async e=>{e.preventDefault();const g=$('d_g'),b=e.target.querySelector('button'),t=val('d_telp').replace(/\D/g,'');g.textContent='';
+  if(val('d_nama').length<3){g.textContent='Isi nama lengkap.';return}if(!/^\d{9,15}$/.test(t)){g.textContent='Isi nomor WhatsApp yang benar, misalnya 081234567890.';return}
+  b.disabled=true;const{data,error}=await sb.rpc('daftar',{p_nama:val('d_nama'),p_telp:t,p_alamat:val('d_alamat'),p_tipe:val('d_tipe')}).then(x=>x,x=>({error:x}));
+  if(error||data!=='terkirim'){g.textContent=error?.code==='PGRST202'?'Pendaftaran online belum dibuka. Hubungi pengurus koperasi.':data==='penuh'?'Pendaftaran sedang ramai. Coba lagi satu jam lagi.':'Pendaftaran belum terkirim. Periksa isian dan koneksi, lalu coba lagi.';b.disabled=false;return}
+  $('main').innerHTML='<div class="zone masuk"><h2>Pendaftaran terkirim</h2><p>Pengurus akan memeriksa data Anda, lalu mengirim nomor anggota dan kata sandi lewat WhatsApp.</p><div><a class="tb biru" href="#beranda">Kembali ke beranda</a></div></div>'}}
 
 /* ---------- halaman masuk ---------- */
 function halamanMasuk(ket=''){
- $('nav').innerHTML='';$('akunku').innerHTML='';$('info').innerHTML='';$('judul').textContent='Koperasi Karya Bersama';$('sub').textContent='Simpanan, pinjaman, dan laporan keuangan';$('urus').textContent='';
- $('main').innerHTML=siap?`<form id="fmasuk" class="zone masuk"><h2>Masuk</h2><label>Nomor anggota atau email pengurus<input id="m_login" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>Kata sandi<input id="m_sandi" type="password" autocomplete="current-password" required></label><p id="m_galat" class="bad" role="alert">${esc(ket)}</p><button class="u">Masuk</button><p class="mut">Belum punya akun atau lupa kata sandi? Hubungi pengurus koperasi.</p></form>`
- :`<div class="zone"><h2>Aplikasi belum disambungkan</h2><p>Isi alamat proyek dan kunci publishable di berkas konfigurasi.js, seperti petunjuk di PETUNJUK.md.</p><div><button class="u" id="cobaContoh">Lihat dengan data contoh</button></div></div>`;
- if(!siap){$('cobaContoh').onclick=()=>{status='nihil';mulai();X.demo()};return}
+ $('main').innerHTML=`<form id="fmasuk" class="zone masuk"><h2>Masuk</h2><label>Nomor anggota atau email pengurus<input id="m_login" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>Kata sandi<input id="m_sandi" type="password" autocomplete="current-password" required></label><p id="m_galat" class="bad" role="alert">${esc(ket)}</p><button class="u">Masuk</button><p>Belum punya akun? <a href="#daftar">Daftar</a></p><p class="mut">Lupa kata sandi? Hubungi pengurus koperasi.</p></form>`;
  $('fmasuk').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button'),g=$('m_galat'),l=val('m_login').toLowerCase();g.textContent='';
   if(!l||!$('m_sandi').value){g.textContent='Isi nomor anggota dan kata sandi.';return}
   b.disabled=true;const{error}=await sb.auth.signInWithPassword({email:l.includes('@')?l:l+'@'+K.domain,password:$('m_sandi').value}).catch(x=>({error:x}));
   if(error){g.textContent=error.code==='invalid_credentials'?'Nomor anggota atau kata sandi salah.':error.status===429?'Terlalu banyak percobaan. Tunggu beberapa menit.':'Belum bisa masuk. Periksa koneksi lalu coba lagi.';b.disabled=false}
   else masuk()}}
 
-async function masuk(){if(jalan)return;const{data:{session}}=await sb.auth.getSession();if(!session)return halamanMasuk();
+async function masuk(){if(jalan)return;const{data:{session}}=await sb.auth.getSession();if(!session)return depan();
  $('main').innerHTML='<p>Memuat data…</p>';
  const{data,error}=await sb.from('akun').select('peran,anggota_id,login').eq('user_id',session.user.id).maybeSingle();
  if(error){$('main').innerHTML='<div class="zone"><p>Data belum bisa dibuka. Periksa koneksi.</p><div><button class="u" id="ulang">Coba lagi</button></div></div>';$('ulang').onclick=masuk;return}
- if(!data){await sb.auth.signOut();return halamanMasuk('Akun ini belum disambungkan ke data koperasi. Hubungi pengurus.')}
- saya=data;jalan=true;
+ if(!data){await sb.auth.signOut();ketMasuk='Akun ini belum disambungkan ke data koperasi. Hubungi pengurus.';tampil='';location.hash==='#masuk'?depan():location.hash='masuk';return}
+ saya=data;jalan=true;history.replaceState(null,'',location.pathname);
  $('akunku').innerHTML='<button data-f="gantiSandi">Ganti kata sandi</button><button data-f="keluarAkun">Keluar</button>';
  saya.peran==='pengurus'?bukaPengurus():bukaAnggota()}
 
@@ -45,16 +70,23 @@ function bukaPengurus(){window.claude={use:async n=>n==='db'?simpanan2:n==='down
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&jalan)muatDiam()})}
 
 /* ---------- pengurus: akun anggota ---------- */
-async function muatAkun(){const{data,error}=await sb.from('akun').select('anggota_id,peran,login');if(error)return pesan('Daftar akun belum bisa dibuka.');AK=data;if(view==='akun')render()}
+async function muatAkun(){const{data,error}=await sb.from('akun').select('anggota_id,peran,login');if(error)return pesan('Daftar akun belum bisa dibuka.');AK=data;DF=(await sb.from('pendaftaran').select('id,nama,telp,alamat,tipe,waktu').order('waktu')).data||[];if(view==='akun')render()}
 function tampilAkun(){const punya=Object.fromEntries(AK.map(a=>[a.anggota_id,a])),o=[...S.anggota].filter(a=>a.aktif!==false||punya[a.id]).sort((a,b)=>a.nama.localeCompare(b.nama)),blm=o.filter(a=>!punya[a.id]);
  return kepala('Akun anggota',blm.length?`<button class="u" data-f="buatSemua">Buat akun untuk ${blm.length} orang</button>`:'')+`<p class="mut">Anggota masuk dengan nomor anggota dan kata sandi, lalu hanya melihat simpanan, iuran, dan pinjamannya sendiri.</p>`+
+ (DF.length?`<section class="zone"><h3>${DF.length} pendaftaran baru</h3><table class="stack"><thead><tr><th>Nama</th><th>WhatsApp</th><th>Alamat</th><th>Ikut sebagai</th><th></th></tr></thead><tbody>${DF.map(d=>`<tr><td>${esc(d.nama)}</td><td>${esc(d.telp)}</td><td>${esc(d.alamat)}</td><td>${d.tipe==='koperasi'?'Anggota koperasi':'Dana sosial saja'}</td><td class="n"><button class="u" data-f="terima" data-a="${esc(d.id)}">Terima</button> <button class="l x" data-f="tolak" data-a="${esc(d.id)}">Tolak</button></td></tr>`).join('')}</tbody></table><p class="mut">Terima akan menambahkan orang ini ke daftar anggota dan membuat akunnya. Periksa dulu apakah namanya sudah ada.</p></section>`:'')+
  (HASIL.length?`<section class="zone"><h3>Kata sandi baru</h3><p>Catat atau unduh sekarang. Kata sandi ini tidak bisa ditampilkan lagi.</p><table><thead><tr><th>Nama</th><th>Nomor</th><th>Kata sandi</th></tr></thead><tbody>${HASIL.map(h=>`<tr><td>${esc(h.nama)}</td><td>${esc(h.login||'')}</td><td>${h.galat?`<span class="bad">${esc(h.galat)}</span>`:`<code>${esc(h.sandi)}</code>`}</td></tr>`).join('')}</tbody></table><div class="row"><button class="u" data-f="unduhSandi">Unduh daftar</button><button data-f="tutupSandi">Sudah dicatat</button></div></section>`:'')+
  `<table class="stack"><thead><tr><th>Nama</th><th>Nomor</th><th>Akun</th><th></th></tr></thead><tbody>${o.map(a=>{const k=punya[a.id];return`<tr><td>${esc(a.nama)}</td><td>${esc(k?.login||a.no)}</td><td>${k?k.peran==='pengurus'?'Pengurus':'Aktif':'<span class="mut">Belum ada</span>'}</td><td class="n">${!k?`<button class="l" data-f="buatAkun" data-a="${esc(a.id)}">Buat akun</button>`:k.peran==='pengurus'?'':`<button class="l" data-f="resetAkun" data-a="${esc(a.id)}">Ganti kata sandi</button><button class="l x" data-f="cabutAkun" data-a="${esc(a.id)}">Cabut</button>`}</td></tr>`}).join('')}</tbody></table>`}
 async function kelola(aksi,ids,b){if(b)b.disabled=true;const h=[];try{for(let i=0;i<ids.length;i+=10){if(ids.length>10)pesan('Memproses '+Math.min(i+10,ids.length)+' dari '+ids.length+' akun.');
   const{data,error}=await sb.functions.invoke('kelola-akun',{body:{aksi,ids:ids.slice(i,i+10)}});if(error)throw error;h.push(...data.hasil)}}
  catch{pesan('Sebagian atau semua akun belum diproses. Pastikan fungsi kelola-akun sudah dipasang, lalu coba lagi.')}
  if(aksi==='cabut'){if(h[0]?.dicabut)pesan('Akun dicabut.');else if(h[0]?.galat)pesan(h[0].galat)}else HASIL=[...h,...HASIL];if(b)b.disabled=false;await muatAkun();if(h.length&&aksi!=='cabut')scrollTo(0,0)}
-Object.assign(X,{buatAkun:(a,b)=>kelola('buat',[a],b),resetAkun:(a,b)=>kelola('reset',[a],b),
+const hapusDf=id=>sb.from('pendaftaran').delete().eq('id',id);
+Object.assign(X,{
+ async terima(id,b){const d=DF.find(x=>x.id===id);if(!d)return;b.disabled=true;const a='d'+id.replace(/-/g,'').slice(0,16),no=String(Math.max(0,...S.anggota.map(x=>+x.no||0))+1).padStart(3,'0');
+  try{if(!angg(a))await tulis('anggota',a,{nama:d.nama,no,tipe:d.tipe,telp:d.telp,alamat:d.alamat,tgl:kini(),aktif:true,belum:false,dibuat:Date.now()});const{error}=await hapusDf(id);if(error)throw error;await kelola('buat',[a])}catch(e){gagal(e);b.disabled=false}},
+ tolak(id){const d=DF.find(x=>x.id===id);rincian('Tolak pendaftaran '+d.nama,'<p>Data pendaftaran ini dihapus dan orangnya tidak menjadi anggota.</p>',`<button class="x" data-f="tolakYa" data-a="${esc(id)}">Tolak dan hapus</button>`)},
+ async tolakYa(id){tutup();const{error}=await hapusDf(id);error?pesan('Belum terhapus. Coba lagi.'):pesan('Pendaftaran ditolak.');muatAkun()},
+ buatAkun:(a,b)=>kelola('buat',[a],b),resetAkun:(a,b)=>kelola('reset',[a],b),
  cabutAkun(a){rincian('Cabut akun '+nm(a),'<p>Orang ini tidak bisa masuk lagi. Catatan simpanan dan pinjamannya tetap ada.</p>',`<button class="x" data-f="cabutYa" data-a="${esc(a)}">Cabut akun</button>`)},
  cabutYa(a){tutup();kelola('cabut',[a])},
  buatSemua(_,b){const p=new Set(AK.map(a=>a.anggota_id));kelola('buat',S.anggota.filter(a=>a.aktif!==false&&!p.has(a.id)).map(a=>a.id),b)},
@@ -82,5 +114,5 @@ function tampilSaya(){const a=S.anggota[0],s=simpanan(a.id),pj=S.pinjaman.map(p=
  <section><h3>Mutasi</h3>${mutasi(a.id)}</section>`}
 
 sb?.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT'&&jalan)location.reload()});
-siap?masuk().catch(()=>halamanMasuk('Belum bisa tersambung. Periksa koneksi.')):halamanMasuk();
+siap?masuk().catch(depan):depan();
 }
