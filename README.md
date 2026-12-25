@@ -30,7 +30,7 @@ Nama menu Supabase kadang berubah sedikit; cari yang paling mirip.
 1. Di Supabase, salin alamat proyek dan kunci **publishable** (tombol **Connect** atau **Project Settings > API Keys**).
 2. Isi keduanya di `docs/konfigurasi.js`. Jangan pernah memasukkan kunci **secret**.
 3. GitHub Pages paket gratis hanya melayani repo publik. Ubah lewat **Settings > General > Change visibility**. Repo ini tidak berisi data anggota, jadi aman dibuka.
-4. Buka **Settings > Pages**, pilih **Deploy from a branch**, cabang `main`, folder `/docs`. Alamat webnya muncul setelah beberapa menit. Subdomain sendiri bisa diisi di halaman yang sama.
+4. Buka **Settings > Pages**, bagian **Source** pilih **GitHub Actions**. Workflow **Terbitkan web** menerbitkan folder `docs` setiap ada perubahan.
 
 ## 5. Buka untuk anggota
 
@@ -45,7 +45,7 @@ Supaya ada ikon di layar HP, buka alamatnya di Chrome atau Safari lalu pilih **T
 
 - `RAHASIA-data-awal.sql` dan daftar kata sandi berisi data pribadi. Jangan diunggah ke GitHub.
 - Pemilik proyek Supabase bisa melihat dan mengubah semua data. Simpan akunnya baik-baik dan nyalakan verifikasi dua langkah.
-- Paket gratis Supabase berhenti sementara kalau tidak dipakai seminggu. Kalau itu terjadi, aktifkan lagi dari dashboard.
+- Paket gratis Supabase berhenti sementara kalau jarang dipakai. Jalankan `supabase/3-detak.sql` sekali, lalu workflow **Jaga Supabase tetap aktif** memanggil database setiap hari. GitHub mematikan jadwal ini kalau repo tidak berubah selama 60 hari; nyalakan lagi di tab **Actions**.
 - Unduh laporan Excel secara berkala sebagai cadangan.
 - Setelah versi ini dipakai, berhenti mencatat di versi Claude supaya datanya tidak bercabang.
 

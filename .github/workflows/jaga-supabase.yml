@@ -1,0 +1,22 @@
+# Memanggil database setiap hari supaya proyek Supabase gratis tidak dianggap menganggur.
+# Perlu supabase/3-detak.sql dijalankan sekali di SQL Editor.
+name: Jaga Supabase tetap aktif
+on:
+  schedule:
+    - cron: '17 20 * * *' # 03.17 WIB
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  detak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Panggil database
+        run: |
+          eval "$(node -e "global.window={};require('./docs/konfigurasi.js');const k=window.KONFIG;console.log('URL='+JSON.stringify(k.url)+' KUNCI='+JSON.stringify(k.kunci))")"
+          for i in 1 2 3 4 5; do
+            curl --fail-with-body -sS --retry 3 --retry-delay 10 -X POST "$URL/rest/v1/rpc/detak" -H "apikey: $KUNCI" -H "Content-Type: application/json" -d '{}'
+            echo; sleep 5
+          done
