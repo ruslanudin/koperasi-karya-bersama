@@ -73,3 +73,4 @@ table.iu td{padding:5px 3px}.iu input{padding-inline:6px}.iu th{padding-inline:3
 body.app main>p.bad{max-width:none;background:light-dark(#fdecea,#3a1a16);border:1px solid light-dark(#f3c9c4,#5c2a23);border-radius:12px;padding:12px 16px;font-size:15px}body.app main>p.bad+p.bad{margin-top:-14px}
 @media(max-width:999px){header{position:static}html{scroll-padding-top:12px}#akunku{order:1;justify-self:end}nav{order:2}}
 @media(max-width:560px){header .w{grid-template-columns:minmax(0,1fr) auto}.depan header h1{max-width:7.5em;line-height:1.2}body.app #akunku{order:3;grid-column:1/-1;justify-self:start}}
+@media(min-width:1180px){.fig:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:620px) and (max-width:1179px){.fig:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}

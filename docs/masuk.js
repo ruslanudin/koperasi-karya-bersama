@@ -3,7 +3,7 @@
 {
 const K=window.KONFIG||{},siap=/^https:\/\//.test(K.url||'')&&!/ISI/.test(K.kunci||'ISI');
 const sb=siap?window.supabase.createClient(K.url,K.kunci):null;
-let saya=null,jalan=false,AK=[],HASIL=[],DF=[];
+let saya=null,jalan=false,AK=[],HASIL=[],DF=[],LP=null,lpBuka='';
 
 /* ---------- halaman depan ---------- */
 const D=window.DEPAN,MENU=[['beranda','Beranda'],['layanan','Layanan'],['simulasi','Simulasi pinjaman'],['bergabung','Cara bergabung']];
@@ -68,8 +68,8 @@ const simpanan2={collection:k=>({onSnapshot(next,err){dengar[k]={next,err};if(KO
   async delete(){const{error}=await sb.from('data').delete().eq('kol',kol).eq('id',id);if(error)throw gagalDb(error);await muat().catch(()=>{})}}}};
 function unduh({filename,data}){const u=URL.createObjectURL(new Blob([data])),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);return Promise.resolve({status:'saved'})}
 function bukaPengurus(){window.claude={use:async n=>n==='db'?simpanan2:n==='downloads'?{save:unduh}:n==='user'?{canEdit:async()=>true}:null};
- const s=V.setelan;delete V.setelan;V.akun='Akun anggota';V.setelan=s;T.akun=tampilAkun;const ke=X.ke;X.ke=a=>{ke(a);if(a==='akun')muatAkun()};
- mulai();
+ const s=V.setelan;delete V.setelan;V.terbit='Laporan anggota';V.akun='Akun anggota';V.setelan=s;T.akun=tampilAkun;T.terbit=tampilTerbit;window.PERINGATAN=()=>{const b=bulanSelesai()[0];return LP?.isi&&b&&!LP.isi.some(x=>x.bulan===b)?['Laporan '+bulanNama(b)+' belum diterbitkan untuk anggota. Buka menu Laporan anggota.']:[]};const ke=X.ke;X.ke=a=>{lpBuka='';ke(a);if(a==='akun')muatAkun();if(a==='terbit')muatLaporan()};
+ mulai();muatLaporan();
  let j;sb.channel('data-koperasi').on('postgres_changes',{event:'*',schema:'public',table:'data'},()=>{clearTimeout(j);j=setTimeout(muatDiam,400)}).subscribe();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&jalan)muatDiam()})}
 
@@ -101,20 +101,45 @@ Object.assign(X,{
   $('fsandi').onsubmit=async e=>{e.preventDefault();const a=$('g_1').value,g=$('g_g');g.textContent='';if(a.length<8){g.textContent='Kata sandi paling sedikit 8 huruf atau angka.';return}if(a!==$('g_2').value){g.textContent='Kedua kata sandi tidak sama.';return}
    const b=e.target.querySelector('button');b.disabled=true;const{error}=await sb.auth.updateUser({password:a}).catch(x=>({error:x}));if(error){g.textContent=error.code==='same_password'?'Pakai kata sandi yang berbeda dari sebelumnya.':error.code==='weak_password'?'Kata sandi terlalu mudah ditebak.':'Belum tersimpan. Coba keluar, masuk lagi, lalu ulangi.';b.disabled=false}else{tutup();pesan('Kata sandi diganti.')}}}});
 
+/* ---------- laporan bulanan untuk semua anggota ---------- */
+const NB=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],bulanNama=b=>NB[+b.slice(5)-1]+' '+b.slice(0,4),akhirBulan=b=>tambahHari(tambahBulan(b+'-01',1),-1);
+/* hanya angka gabungan; jangan pernah menambahkan nama orang atau keterangan transaksi di sini */
+function susunLaporan(b){const lama=P;P={dari:b+'-01',sampai:akhirBulan(b)};try{const A=P.sampai,s=saldo(A),pj=S.pinjaman.filter(p=>p.tgl<=A),ik=a=>a.aktif!==false&&(a.tgl||'')<=A;
+ return{nama:st('nama'),pengurus:URUS.map(u=>[u[1],st(u[0])||'']),anggota:S.anggota.filter(a=>kop(a)&&ik(a)).length,peserta:S.anggota.filter(a=>!kop(a)&&ik(a)).length,peminjam:pj.filter(p=>stat(p,A).sisa>0).length,
+ angka:{kas:(s[101]||0)+(s[102]||0)+(s[103]||0),simpanan:-(s[301]||0)-(s[302]||0)-(s[201]||0),pinjaman:s[110]||0,sosial:-(s[230]||0),kdd:-(s[231]||0),shu:laba(saldo(A,A.slice(0,4)+'-01-01'))},
+ kas:L.kas().bag.slice(0,3),usaha:L.phu().bag,sosial:[dana('sosial').bag[0]],kdd:[dana('kdd').bag[0]],neraca:L.neraca().bag}}finally{P=lama}}
+const kotak=a=>`<div class="fig">${a.map(x=>`<div><span class="mut">${x[0]}</span><div class="big">${x[1]}</div></div>`).join('')}</div>`;
+function tampilLaporan(b,i,terbit){const K=['Uraian','Jumlah (Rp)'],bg=(t,x)=>`<section><h3>${t}</h3><div class="${x.length>1?'two':''}">${x.map(y=>tabel(K,y)).join('')}</div></section>`;
+ return`<p class="mut">${num(i.anggota)} anggota koperasi, ${num(i.peserta)} peserta dana sosial, ${num(i.peminjam)} pinjaman berjalan.${terbit?' Diterbitkan '+tgl(iso(new Date(terbit)))+'.':''}</p>${kotak([['Kas akhir bulan',rp(i.angka.kas)],['Simpanan seluruh anggota',rp(i.angka.simpanan)],['Pinjaman beredar',rp(i.angka.pinjaman)],['Dana sosial',rp(i.angka.sosial)],['Dana Kadeudeuh',rp(i.angka.kdd)],['SHU sejak awal tahun',rp(i.angka.shu)]])}
+ ${bg('Arus kas '+bulanNama(b),i.kas)}<div class="two">${bg('Dana sosial',i.sosial)}${bg('Dana Kadeudeuh',i.kdd)}</div>${bg('Hasil usaha '+bulanNama(b),i.usaha)}${bg('Neraca akhir bulan',i.neraca)}<p class="mut">${i.pengurus.filter(x=>x[1]).map(x=>esc(x[0]+' '+x[1])).join(' · ')}</p>`}
+async function muatLaporan(){const{data,error}=await sb.from('laporan').select('bulan,isi,terbit').order('bulan',{ascending:false});LP=error?{galat:error}:{isi:data};if(status!=='muat')render()}
+const pilihBulan=()=>LP.isi.length>1?`<label style="max-width:260px">Bulan<select id="lpb">${LP.isi.map(x=>`<option value="${x.bulan}"${x.bulan===lpBuka?' selected':''}>${bulanNama(x.bulan)}</option>`).join('')}</select></label>`:'';
+document.addEventListener('change',e=>{if(e.target.id==='lpb'){lpBuka=e.target.value;render()}});
+function laporanAnggota(){if(!LP)return'<h2>Laporan bulanan</h2><p>Memuat laporan…</p>';if(LP.galat||!LP.isi.length)return'<h2>Laporan bulanan</h2>'+kosong('Belum ada laporan yang diterbitkan. Pengurus menerbitkannya setiap akhir bulan.');
+ const x=LP.isi.find(y=>y.bulan===lpBuka)||LP.isi[0];lpBuka=x.bulan;return kepala('Laporan '+bulanNama(x.bulan),pilihBulan())+tampilLaporan(x.bulan,x.isi,x.terbit)}
+/* bulan yang sudah berakhir dan punya catatan */
+const bulanSelesai=()=>[...new Set(J.map(t=>t.tgl.slice(0,7)))].filter(b=>akhirBulan(b)<=kini()).sort().reverse();
+function tampilTerbit(){if(lpBuka)return kepala('Pratinjau laporan '+bulanNama(lpBuka),`<button data-f="lpTutup">Kembali</button><button class="u" data-f="lpTerbit" data-a="${lpBuka}">Terbitkan ke anggota</button>`)+'<p class="mut">Seperti ini yang dilihat anggota. Nama dan keuangan perorangan tidak ikut.</p>'+tampilLaporan(lpBuka,susunLaporan(lpBuka));
+ if(!LP)return'<h2>Laporan untuk anggota</h2><p>Memuat…</p>';if(LP.galat)return'<h2>Laporan untuk anggota</h2>'+kosong('Fitur ini belum aktif. Jalankan supabase/6-laporan-bulanan.sql di SQL Editor, lalu muat ulang halaman.');
+ const t=Object.fromEntries(LP.isi.map(x=>[x.bulan,x]));return kepala('Laporan untuk anggota','')+`<p class="mut">Laporan bisa diterbitkan mulai hari terakhir bulan itu. Kalau catatan lama diperbaiki, terbitkan ulang supaya anggota melihat angka yang baru.</p>`+(bulanSelesai().length?`<table class="stack"><thead><tr><th>Bulan</th><th>Status</th><th></th></tr></thead><tbody>${bulanSelesai().map(b=>`<tr><td>${bulanNama(b)}</td><td>${t[b]?'Terbit '+tgl(iso(new Date(t[b].terbit))):'<span class="mut">Belum terbit</span>'}</td><td class="n"><button class="l" data-f="lpLihat" data-a="${b}">${t[b]?'Lihat atau perbarui':'Periksa dan terbitkan'}</button>${t[b]?`<button class="l x" data-f="lpTarik" data-a="${b}">Tarik</button>`:''}</td></tr>`).join('')}</tbody></table>`:kosong('Belum ada bulan yang selesai.'))}
+Object.assign(X,{lpLihat(b){lpBuka=b;render();scrollTo(0,0)},lpTutup(){lpBuka='';render()},
+ async lpTerbit(b,k){k.disabled=true;const{error}=await sb.from('laporan').upsert({bulan:b,isi:JSON.parse(JSON.stringify(susunLaporan(b))),terbit:new Date().toISOString()});if(error){pesan('Laporan belum terbit. Periksa koneksi lalu coba lagi.');k.disabled=false;return}lpBuka='';pesan('Laporan '+bulanNama(b)+' sudah bisa dilihat anggota.');muatLaporan()},
+ async lpTarik(b){const{error}=await sb.from('laporan').delete().eq('bulan',b);pesan(error?'Laporan belum ditarik. Coba lagi.':'Laporan ditarik. Anggota tidak melihatnya lagi.');muatLaporan()}});
+
 /* ---------- anggota: hanya data sendiri ---------- */
-async function bukaAnggota(){boleh=false;window.PESAN_TAMU='Ini data Anda sendiri. Kalau ada yang keliru, hubungi bendahara.';for(const k in V)delete V[k];V.beranda='Data saya';view='beranda';T.beranda=tampilSaya;
+async function bukaAnggota(){boleh=false;window.PESAN_TAMU='Data pribadi di sini hanya terlihat oleh Anda dan pengurus. Kalau ada yang keliru, hubungi bendahara.';for(const k in V)delete V[k];V.beranda='Data saya';V.laporan='Laporan bulanan';view='beranda';T.beranda=tampilSaya;T.laporan=laporanAnggota;const ke=X.ke;X.ke=a=>{ke(a);if(a==='laporan')muatLaporan()};
  const ambil=async()=>{const{data,error}=await sb.rpc('data_saya');if(error)throw error;if(!data?.anggota){$('main').innerHTML='<div class="zone"><p>Data Anda belum ditemukan. Hubungi pengurus koperasi.</p></div>';return}
   S={anggota:[data.anggota],pinjaman:data.pinjaman,transaksi:data.transaksi,setelan:data.setelan};status='siap';render()};
  const coba=()=>ambil().catch(()=>{$('main').innerHTML='<div class="zone"><p>Data belum bisa dibuka. Periksa koneksi.</p><div><button class="u" id="ulang">Coba lagi</button></div></div>';$('ulang').onclick=coba});
  await coba();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dlg.open)ambil().catch(()=>{})})}
 function tampilSaya(){const a=S.anggota[0],s=simpanan(a.id),pj=S.pinjaman.map(p=>[p,stat(p)]).sort((x,y)=>(y[1].sisa>0)-(x[1].sisa>0)||(x[0].tgl<y[0].tgl?1:-1)),jn=kop(a)?BULANAN:['sosial'];P={dari:kini().slice(0,4)+'-01-01',sampai:kini()};
- const rk=jn.map(k=>[k,L.rekap(k)]).map(([k,d])=>[k,d.kol,d.bag[0][0]]),bln=[...new Set(rk.flatMap(x=>x[1].slice(1,-2)))].sort((x,y)=>BLN.indexOf(x)-BLN.indexOf(y)),tg=jml(rk,x=>x[2]?.at(-1)),pk=kop(a)&&!s.pokok?st('pokok')||0:0;
+ const rk=jn.map(k=>[k,L.rekap(k)]).map(([k,d])=>[k,d.kol,d.bag[0][0]]),bln=[...new Set(rk.flatMap(x=>x[1].slice(1,-2)))].sort((x,y)=>BLN.indexOf(x)-BLN.indexOf(y)),tg=jml(rk,x=>x[2]?.at(-1)),bs=pj.map(([p,x])=>x.sisa>0?Math.max(0,jml(x.jd,r=>r.jasa)-jml(x.by,t=>t.jasa)):0),telat=pj.some(x=>x[1].sisa>0&&x[1].telat),pk=kop(a)&&!s.pokok?st('pokok')||0:0;
  return`<h2>${esc(a.nama)}</h2><p class="mut">${kop(a)?'Anggota koperasi':'Peserta dana sosial, non-koperasi'}, nomor ${esc(a.no||'-')}</p>
- <div class="fig">${[...(kop(a)?[['Simpanan saya',tot3(s)]]:[['Iuran dana sosial saya',s.sosial]]),['Sisa pokok pinjaman',jml(pj,x=>x[1].sisa)],['Iuran belum dibayar',tg+num(pk)]].map(x=>`<div><span class="mut">${x[0]}</span><div class="big">${rp(x[1])}</div></div>`).join('')}</div>
+ <div class="fig">${[...(kop(a)?[['Simpanan saya',tot3(s)]]:[['Iuran dana sosial saya',s.sosial]]),['Sisa pinjaman dan bunga',jml(pj,x=>x[1].sisa)+jml(bs,x=>x)],['Iuran belum dibayar',tg+num(pk)],['Status',telat||tg||pk?'Ada tunggakan':pj.some(x=>x[1].sisa>0&&!x[0].tenor)?'Berjalan':'Lancar']].map(x=>`<div><span class="mut">${x[0]}</span><div class="big">${typeof x[1]==='number'?rp(x[1]):x[1]}</div></div>`).join('')}</div>
  ${pk?`<p class="bad">Uang pokok ${rp(pk)} belum tercatat dibayar.</p>`:''}
  <div class="two"><section><h3>Iuran ${kini().slice(0,4)}</h3>${bln.length?tabel(['Bulan',...jn.map(k=>({wajib:'Wajib',kdd:'Kadeudeuh',sosial:'Dana sosial'})[k])],bln.map(b=>['r',b,...rk.map(x=>{const i=x[1].indexOf(b);return i<0?'':x[2]?.[i+1]??''})])):kosong('Belum ada iuran tahun ini.')}</section>
  <section><h3>Total yang sudah dibayar</h3>${tabel(['Jenis','Jumlah (Rp)'],Object.keys(NS).filter(k=>s[k]||(kop(a)?k!=='sukarela':k==='sosial')).map(k=>['r',NS[k],s[k]]))}</section></div>
- <section><h3>Pinjaman saya</h3>${pj.length?`<table class="stack"><thead><tr><th>Dicairkan</th><th class="n">Pinjaman</th><th class="n">Sisa pokok</th><th>Status</th><th></th></tr></thead><tbody>${pj.map(([p,x])=>`<tr><td>${tgl(p.tgl)}</td><td class="n">${rp(p.pokok)}</td><td class="n">${rp(x.sisa)}</td><td>${x.sisa<=0?'<span class="mut">Lunas</span>':x.telat?`<span class="bad">Terlambat ${x.telat} angsuran</span>`:x.next?.tgl?'Jatuh tempo '+tgl(x.next.tgl):'Berjalan'}</td><td class="n">${aksi('lihatPinjaman','Lihat rincian','l',p.id)}</td></tr>`).join('')}</tbody></table>`:kosong('Tidak ada pinjaman.')}</section>
+ <section><h3>Pinjaman saya</h3>${pj.length?`<table class="stack"><thead><tr><th>Dicairkan</th><th class="n">Pinjaman</th><th class="n">Sisa pokok</th><th class="n">Sisa bunga</th><th class="n">Angsuran berikutnya</th><th>Status</th><th></th></tr></thead><tbody>${pj.map(([p,x],i)=>`<tr><td>${tgl(p.tgl)}</td><td class="n">${rp(p.pokok)}</td><td class="n">${rp(x.sisa)}</td><td class="n">${rp(bs[i])}</td><td class="n">${x.sisa>0&&x.next?.tgl?rp(x.next.kum-x.bayar+x.next.jasa):'–'}</td><td>${x.sisa<=0?'<span class="mut">Lunas</span>':x.telat?`<span class="bad">Terlambat ${x.telat} angsuran</span>`:x.next?.tgl?'Jatuh tempo '+tgl(x.next.tgl):'Berjalan'}</td><td class="n">${aksi('lihatPinjaman','Lihat rincian','l',p.id)}</td></tr>`).join('')}</tbody></table>`:kosong('Tidak ada pinjaman.')}</section>
  <section><h3>Mutasi</h3>${mutasi(a.id)}</section>`}
 
 sb?.auth.onAuthStateChange(e=>{if(e==='SIGNED_OUT'&&jalan)location.reload()});
