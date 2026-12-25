@@ -27,6 +27,8 @@ Nama menu Supabase kadang berubah sedikit; cari yang paling mirip.
 
 Supaya tombol **Daftar** di halaman depan berfungsi, jalankan juga `supabase/4-pendaftaran.sql`. Permohonan muncul di menu **Akun anggota** dan baru menjadi anggota setelah pengurus menekan **Terima**.
 
+Lalu jalankan `supabase/5-aturan-provisi.sql` untuk aturan provisi 2%.
+
 ## 4. Sambungkan dan terbitkan webnya
 
 1. Di Supabase, salin alamat proyek dan kunci **publishable** (tombol **Connect** atau **Project Settings > API Keys**).
