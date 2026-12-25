@@ -74,3 +74,4 @@ body.app main>p.bad{max-width:none;background:light-dark(#fdecea,#3a1a16);border
 @media(max-width:999px){header{position:static}html{scroll-padding-top:12px}#akunku{order:1;justify-self:end}nav{order:2}}
 @media(max-width:560px){header .w{grid-template-columns:minmax(0,1fr) auto}.depan header h1{max-width:7.5em;line-height:1.2}body.app #akunku{order:3;grid-column:1/-1;justify-self:start}}
 @media(min-width:1180px){.fig:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:620px) and (max-width:1179px){.fig:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig:has(>:nth-child(4):last-child) .big{font-size:clamp(20px,1.9vw,25px)}
