@@ -1,0 +1,61 @@
+# Koperasi Karya Bersama
+
+Web app simpan pinjam: pengurus mencatat, anggota melihat datanya sendiri.
+
+# Cara memasang
+
+Yang dipakai: **Supabase** untuk login dan database, **GitHub Pages** untuk alamat webnya.
+Nama menu Supabase kadang berubah sedikit; cari yang paling mirip.
+
+## 1. Siapkan database
+
+1. Buat proyek baru di supabase.com. Pilih wilayah Singapura supaya dekat.
+2. Buka **SQL Editor**, tempel isi `supabase/1-skema.sql`, lalu **Run**.
+3. Dengan cara yang sama, jalankan `RAHASIA-data-awal.sql` (berkas terpisah, tidak disimpan di repo ini). Hasil akhirnya harus: anggota 149, pinjaman 14, setelan 1, transaksi 99.
+
+## 2. Buat akun tiga pengurus
+
+1. Buka **Authentication > Users > Add user**. Buat akun untuk ketua, bendahara, dan sekretaris dengan email dan kata sandi masing-masing. Centang **Auto Confirm User**.
+2. Buka `supabase/2-pengurus.sql`, ganti tiga tulisan `ISI-EMAIL-...` dengan email mereka, lalu jalankan di **SQL Editor**.
+3. Di pengaturan **Authentication**, matikan pendaftaran umum (**Allow new users to sign up**). Akun anggota dibuat pengurus dari dalam aplikasi.
+
+## 3. Pasang fungsi pembuat akun anggota
+
+1. Buka **Edge Functions**, buat fungsi baru lewat editor di dashboard.
+2. Beri nama persis `kelola-akun`.
+3. Ganti isinya dengan `supabase/functions/kelola-akun/index.ts`, lalu **Deploy**. Biarkan pemeriksaan JWT tetap menyala.
+
+## 4. Sambungkan dan terbitkan webnya
+
+1. Di Supabase, salin alamat proyek dan kunci **publishable** (tombol **Connect** atau **Project Settings > API Keys**).
+2. Isi keduanya di `docs/konfigurasi.js`. Jangan pernah memasukkan kunci **secret**.
+3. GitHub Pages paket gratis hanya melayani repo publik. Ubah lewat **Settings > General > Change visibility**. Repo ini tidak berisi data anggota, jadi aman dibuka.
+4. Buka **Settings > Pages**, pilih **Deploy from a branch**, cabang `main`, folder `/docs`. Alamat webnya muncul setelah beberapa menit. Subdomain sendiri bisa diisi di halaman yang sama.
+
+## 5. Buka untuk anggota
+
+1. Masuk dengan email pengurus. Pastikan saldo kas sama dengan catatan.
+2. Buka **Akun anggota > Buat akun**. Coba satu orang dulu, baru semuanya.
+3. Unduh daftar kata sandinya dan bagikan satu per satu, jangan di grup. Kata sandi hanya tampil sekali.
+4. Anggota masuk dengan nomor anggota (misalnya `044`) dan kata sandinya, lalu bisa menggantinya sendiri.
+
+Supaya ada ikon di layar HP, buka alamatnya di Chrome atau Safari lalu pilih **Tambahkan ke layar utama**.
+
+## Yang perlu dijaga
+
+- `RAHASIA-data-awal.sql` dan daftar kata sandi berisi data pribadi. Jangan diunggah ke GitHub.
+- Pemilik proyek Supabase bisa melihat dan mengubah semua data. Simpan akunnya baik-baik dan nyalakan verifikasi dua langkah.
+- Paket gratis Supabase berhenti sementara kalau tidak dipakai seminggu. Kalau itu terjadi, aktifkan lagi dari dashboard.
+- Unduh laporan Excel secara berkala sebagai cadangan.
+- Setelah versi ini dipakai, berhenti mencatat di versi Claude supaya datanya tidak bercabang.
+
+## Isi folder
+
+| Berkas | Isi |
+|---|---|
+| `docs/aplikasi.js` | pembukuan, laporan, dan formulir |
+| `docs/masuk.js` | login, tampilan anggota, dan akun |
+| `docs/konfigurasi.js` | alamat dan kunci Supabase |
+| `supabase/1-skema.sql` | tabel dan aturan siapa boleh melihat apa |
+| `supabase/2-pengurus.sql` | penunjukan tiga pengurus |
+| `supabase/functions/kelola-akun` | pembuat akun anggota |
