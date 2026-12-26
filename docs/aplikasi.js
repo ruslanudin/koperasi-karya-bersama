@@ -91,6 +91,18 @@ function hitungSHU(x,th,siapa){th=x.d.nb||th;const d=x.d,ps=(a,b)=>(b?a/b*100:0)
  ...(x.alasan||b?[['h','Penyesuaian pengurus',null],['r','Bagian sebagai anggota',x.modal-x.hModal],['r','Bagian sebagai peminjam',x.usaha-x.hUsaha]]:[]),['t','SHU '+siapa,x.modal+x.usaha]])+(x.alasan?`<p>Alasan penyesuaian: ${esc(x.alasan)}</p>`:'')+
  `<p class="mut">Cara menghitung: ${d.rata?ru('1',num(d.M)+' anggota',d.jM,x.hModal):ru(rp(x.m),rp(d.M),d.jM,x.hModal)}${x.u?', dan '+ru(rp(x.u),rp(d.U),d.jU,x.hUsaha):''}. Pecahan rupiah dibulatkan ke bawah dan sisanya masuk saldo koperasi.</p>`}
 
+/* ---------- kewajiban seseorang sampai bulan berjalan; dipakai pengingat dan halaman anggota ---------- */
+const TGL_INGAT=16,NBL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],namaBulan=b=>NBL[+b.slice(5)-1]+' '+b.slice(0,4);
+function kewajiban(a,b=kini().slice(0,7)){const r=[],akhir=tambahBulan(b+'-01',1),aktif=a.aktif!==false,by={};
+ for(const t of S.transaksi){const m=t.bulan||t.tgl.slice(0,7);for(const q of t.jenis==='massal'?t.rincian.filter(x=>x.anggota===a.id):t.jenis==='setor'&&t.anggota===a.id?[{[t.simp]:t.jumlah}]:[])for(const k of BULANAN)if(num(q[k]))(by[k]??=new Set).add(m)}
+ if(aktif)for(const k of kop(a)?BULANAN:['sosial']){const ml=a.mulai?.[k]||[(a.tgl||b).slice(0,7),[...(by[k]||[])].sort()[0]].filter(Boolean).sort().at(-1),x=[];for(let m=ml;m<=b;m=tambahBulan(m+'-01',1).slice(0,7))if(!by[k]?.has(m))x.push(m);
+  if(x.length)r.push({t:NS[k]+' '+(x.length>3?x.length+' bulan, '+namaBulan(x[0])+' sampai '+namaBulan(x.at(-1)):x.map((m,i)=>x[i+1]?.slice(0,4)===m.slice(0,4)?NBL[+m.slice(5)-1]:namaBulan(m)).join(', ')),n:x.length*num(st(k)),iuran:1})}
+ if(aktif&&kop(a)&&!simpanan(a.id).pokok&&num(st('pokok')))r.push({t:'Uang pokok',n:num(st('pokok')),iuran:1});let tanpa=0;
+ for(const p of S.pinjaman.filter(p=>p.anggota===a.id)){const s=stat(p,akhir),jt=s.jd.filter(x=>x.tgl&&x.tgl<akhir),n=(s.sisa>0?s.tunggak:0)+Math.max(0,jml(jt,x=>x.jasa)-jml(s.by,t=>t.jasa));if(n>0)r.push({t:'Angsuran pinjaman '+tgl(p.tgl),n});if(s.sisa>0&&!p.tenor&&!p.jt)tanpa=1;if(sisaProv(p))r.push({t:'Profisi pinjaman '+tgl(p.tgl),n:sisaProv(p)})}
+ return{b,r,n:jml(r,x=>x.n),tanpa,ikut:aktif}}
+const teksIngat=(a,k)=>k.n?`Yth. Bapak/Ibu ${a.nama},\n\nPengurus ${st('nama')} mengingatkan pembayaran yang belum kami terima sampai ${namaBulan(k.b)}:\n${k.r.map(x=>'- '+x.t+': '+rp(x.n)).join('\n')}\nJumlah: ${rp(k.n)}\n\nMohon segera dilunasi melalui bendahara. Kalau sudah membayar, mohon beri tahu bendahara supaya dicatat.\n\nTerima kasih.`:
+ `Yth. Bapak/Ibu ${a.nama},\n\nPembayaran ${kop(a)?'iuran':'dana sosial'} ${namaBulan(k.b)} sudah kami terima. Terima kasih atas pembayarannya.\n\nPengurus ${st('nama')}`;
+
 /* ---------- laporan: [jenis baris, ...sel] ---------- */
 const LAP={neraca:'Neraca',phu:'Hasil usaha',kas:'Arus kas',rekap:'Rekap iuran',sosial:'Dana sosial',kdd:'Dana Kadeudeuh',kasp:'Kas pinjaman',shu:'Pembagian SHU',simpanan:'Iuran dan simpanan',pinjaman:'Daftar pinjaman',jurnal:'Jurnal',buku:'Buku besar'};
 let P={dari:kini().slice(0,4)+'-01-01',sampai:kini()},bukuAkun=101,dRekap='wajib';
@@ -149,7 +161,7 @@ const tabel=(kol,b)=>`<div class="scroll"><table><thead><tr>${kol.map((k,i)=>`<t
 
 /* ---------- tampilan ---------- */
 const V={beranda:'Beranda',anggota:'Anggota',simpanan:'Iuran',pinjaman:'Pinjaman',kas:'Kas dan jurnal',laporan:'Laporan',setelan:'Setelan'};
-const IKON={'terbit': 'M4 10v4h4l9 5V5l-9 5zM20 9.500v5M8 14v5h3','beranda': 'M3 11l9-8 9 8v10h-6v-6H9v6H3z', 'anggota': 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M18 15c3 .5 4 3 4 6', 'simpanan': 'M3 7h18v13H3zM3 11h18M7 7V4h10v3M16 15h2', 'pinjaman': 'M4 7h13l-4-4M20 17H7l4 4', 'kas': 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6', 'laporan': 'M4 21V10M10 21V4M16 21v-8M21 21H3', 'akun': 'M6 11V8a6 6 0 1112 0v3M4 11h16v10H4zM12 15v2', 'setelan': 'M4 7h9M17 7h3M15 4v6M4 17h3M11 17h9M9 14v6'};
+const IKON={'ingat':'M6 17V10a6 6 0 1112 0v7l2 2H4zM10 21h4','terbit': 'M4 10v4h4l9 5V5l-9 5zM20 9.500v5M8 14v5h3','beranda': 'M3 11l9-8 9 8v10h-6v-6H9v6H3z', 'anggota': 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M18 15c3 .5 4 3 4 6', 'simpanan': 'M3 7h18v13H3zM3 11h18M7 7V4h10v3M16 15h2', 'pinjaman': 'M4 7h13l-4-4M20 17H7l4 4', 'kas': 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6', 'laporan': 'M4 21V10M10 21V4M16 21v-8M21 21H3', 'akun': 'M6 11V8a6 6 0 1112 0v3M4 11h16v10H4zM12 15v2', 'setelan': 'M4 7h9M17 7h3M15 4v6M4 17h3M11 17h9M9 14v6'};
 let view='beranda',tab='neraca',cari='',demo=false,db=null,dl=null,status='muat',batas={};
 let boleh=true;const TULIS=new Set('anggota setor tarik massal pinjam angsur provisi masuk keluar pindah jurnal ubah hapusTx ubahAnggota ubahPinjaman hapusAnggota hapusPinjaman setorA pinjamA shuAtur shuSah'.split(' '));
 const aksi=(f,t,c='',a='')=>!boleh&&!demo&&TULIS.has(f)?'':`<button class="${c}" data-f="${f}" data-a="${esc(a)}">${t}</button>`;
@@ -330,6 +342,6 @@ function mulai(simpan){if(simpan?.view){view=simpan.view;tab=simpan.tab||tab;P=s
   c.use('user').then(async u=>{if(u&&await u.canEdit?.()===false){boleh=false;render()}}).catch(()=>{});
   db=await c.use('db').catch(()=>null);if(!db){status='nihil';render();return}
   const ok={},yakin={},K=['awal','anggota','pinjaman','transaksi','setelan'],R={awal:{},anggota:[],pinjaman:[],transaksi:[]},susun=(D,k)=>{const m=new Map((R.awal[k]||[]).map(x=>[x.id,x]));for(const x of R[k])x.hapus?m.delete(x.id):m.set(x.id,x);D[k]=[...m.values()]},jam=setTimeout(()=>{if(status!=='putus'){status='lama';render()}},10000);
-  for(const k of K)db.collection(k).onSnapshot(q=>{const D=demo?asli:S;if(k==='setelan'){D.setelan=q.docs.find(d=>d.id==='umum')?.data()||{};D.draf=Object.fromEntries(q.docs.filter(d=>d.id.startsWith('shu-')).map(d=>[d.id,d.data()]))}else if(k==='awal'){R.awal={};for(const d of q.docs)R.awal[d.id]=d.data().isi||[];dariAwal=new Set(Object.values(R.awal).flat().map(x=>x.id));for(const j of['anggota','pinjaman','transaksi'])susun(D,j)}else{R[k]=q.docs.map(d=>({...d.data(),id:d.id}));susun(D,k)}
+  for(const k of K)db.collection(k).onSnapshot(q=>{const D=demo?asli:S;if(k==='setelan'){D.setelan=q.docs.find(d=>d.id==='umum')?.data()||{};D.draf=Object.fromEntries(q.docs.filter(d=>d.id!=='umum').map(d=>[d.id,d.data()]))}else if(k==='awal'){R.awal={};for(const d of q.docs)R.awal[d.id]=d.data().isi||[];dariAwal=new Set(Object.values(R.awal).flat().map(x=>x.id));for(const j of['anggota','pinjaman','transaksi'])susun(D,j)}else{R[k]=q.docs.map(d=>({...d.data(),id:d.id}));susun(D,k)}
    ok[k]=1;yakin[k]=!q.metadata.fromCache;const sah=K.every(x=>yakin[x]);if(sah)clearTimeout(jam);if(status!=='putus'){if(sah)status='siap';else if(status==='muat'&&K.every(x=>ok[x])&&(D.anggota.length||D.transaksi.length))status='sebagian'}
    if(demo)return;if(view==='setelan'&&$('fs')?.contains(document.activeElement)&&k!=='setelan')return;render();if(sah)pulih()},()=>{clearTimeout(jam);status='putus';render()})})()}
