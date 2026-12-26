@@ -36,6 +36,8 @@ Lalu jalankan `supabase/5-aturan-provisi.sql` untuk aturan profisi 1%.
 3. GitHub Pages paket gratis hanya melayani repo publik. Ubah lewat **Settings > General > Change visibility**. Repo ini tidak berisi data anggota, jadi aman dibuka.
 4. Buka **Settings > Pages**, bagian **Source** pilih **GitHub Actions**. Workflow **Terbitkan web** menerbitkan folder `docs` setiap ada perubahan.
 
+Untuk riwayat siapa mengubah apa, jalankan `supabase/8-riwayat.sql`. Hasilnya ada di menu **Riwayat**.
+
 Untuk laporan bulanan yang dilihat semua anggota, jalankan `supabase/7-laporan-tanggal-28.sql`. Laporan tampil otomatis setiap tanggal 28. Pengingat pembayaran ada di menu **Pengingat** mulai tanggal 16.
 
 ## 5. Buka untuk anggota
