@@ -67,3 +67,7 @@ Supaya ada ikon di layar HP, buka alamatnya di Chrome atau Safari lalu pilih **T
 | `supabase/1-skema.sql` | tabel dan aturan siapa boleh melihat apa |
 | `supabase/2-pengurus.sql` | penunjukan tiga pengurus |
 | `supabase/functions/kelola-akun` | pembuat akun anggota |
+
+## Versi aplikasi
+
+Web ini bisa dipasang di HP (PWA). Setelah mengubah tampilan atau fitur, naikkan `no` dan ganti `baru` di `docs/versi.js`, supaya pengguna mendapat pemberitahuan versi baru.

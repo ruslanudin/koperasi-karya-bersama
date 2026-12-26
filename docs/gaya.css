@@ -78,3 +78,16 @@ body.app main>p.bad{max-width:none;background:light-dark(#fdecea,#3a1a16);border
 
 main a.tbl,dialog a.tbl{display:inline-block;font-weight:600;text-decoration:none;background:var(--tua);color:#fff;border-radius:10px;padding:8px 14px}
 p.big{white-space:normal;overflow-wrap:anywhere}
+
+#pasang{padding-block:12px}#pasang>div{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--zone);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}#pasang p{margin:0;flex:1 1 220px}.cara{margin:0;padding-inline-start:1.3em}.cara li{margin-block:6px}
+@media(display-mode:standalone){#aplikasi{display:none}}
+@media print{#pasang{display:none}}
+
+dialog.ps{width:min(440px,100%);max-width:none;margin:auto auto 0;padding:0;border:0;border-radius:24px 24px 0 0;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:0 -12px 48px #0006}dialog.ps::backdrop{background:#04201ab8}
+dialog.ps[open]{animation:naik .32s cubic-bezier(.2,.8,.2,1)}@keyframes naik{from{transform:translateY(100%)}}@media(prefers-reduced-motion:reduce){dialog.ps[open]{animation:none}}
+.ps_at{background:var(--tua) var(--kawung);color:#fff;padding:30px 24px 26px;text-align:center}.ps_at img{border-radius:20px;border:2px solid #f6c44599;display:block;margin:0 auto 16px}.ps_at h2{margin:0;font-size:25px;line-height:1.2;color:#fff;text-wrap:balance}.ps_at p{margin:8px 0 0;color:#d5e6de}
+.ps_is{display:grid;gap:12px;padding:22px 24px calc(22px + env(safe-area-inset-bottom))}.ps_is ul,.ps_is ol{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:14px}.ps_is li{display:flex;gap:14px;align-items:center;line-height:1.4}.ps_is svg{flex:none;width:38px;height:38px;padding:8px;border-radius:11px;background:var(--zone);fill:none;stroke:var(--link);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ps_is button{width:100%;min-height:50px;justify-content:center}
+@media(min-width:600px){dialog.ps{margin:auto;border-radius:24px}}
+#versi{position:fixed;z-index:50;inset:auto 12px calc(12px + env(safe-area-inset-bottom));max-width:460px;margin-inline:auto}#versi>div{background:var(--tua);color:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 12px 40px #0006;display:grid;gap:12px}#versi ul{margin:6px 0 0;padding-inline-start:1.2em;color:#d5e6de}#versi .row{margin:0}#versi button{background:none;color:#fff;border-color:#ffffff4d}#versi button.u{background:var(--kun);color:#1d2a0c;border-color:var(--kun)}
+@media print{#versi{display:none}}
+.pilih ol.cara{list-style:decimal;padding-inline-start:1.4em}.pilih ol.cara li{display:list-item;padding-inline-start:4px}

@@ -1,1 +1,36 @@
-{"name":"Koperasi Karya Bersama","short_name":"Karya Bersama","lang":"id","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#06372c","icons":[{"src":"ikon-192.png","sizes":"192x192","type":"image/png"},{"src":"ikon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+ "id": "./",
+ "name": "Koperasi Karya Bersama",
+ "short_name": "Karya Bersama",
+ "description": "Simpan pinjam dan dana sosial. Cek simpanan, iuran, dan pinjaman Anda dari HP.",
+ "lang": "id",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#06372c",
+ "theme_color": "#06372c",
+ "categories": [
+  "finance"
+ ],
+ "icons": [
+  {
+   "src": "ikon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "ikon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "ikon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
