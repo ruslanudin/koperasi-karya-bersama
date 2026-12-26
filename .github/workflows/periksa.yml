@@ -1,0 +1,19 @@
+# Memeriksa setiap hari bahwa web yang tayang tidak disusupi. Kalau gagal, GitHub mengirim email ke pemilik.
+name: Periksa keamanan
+on:
+  schedule:
+    - cron: '43 22 * * *' # 05.43 WIB
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  periksa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: node .github/alat/periksa.mjs
+        env:
+          WEB: https://ruslanudin.github.io/koperasi-karya-bersama/

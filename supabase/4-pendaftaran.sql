@@ -23,6 +23,9 @@ declare t text := regexp_replace(coalesce(p_telp, ''), '[^0-9]', '', 'g');
 begin
   if length(trim(coalesce(p_nama, ''))) not between 3 and 100 or t !~ '^[0-9]{9,15}$'
      or length(coalesce(p_alamat, '')) > 200 or coalesce(p_tipe, '') not in ('koperasi','sosial') then return 'tidak_lengkap'; end if;
+  -- tolak tautan dan nama berisi angka atau simbol (iklan judi, tautan palsu)
+  if trim(p_nama) !~ '^[[:alpha:] .,''’`-]+$' or coalesce(p_alamat, '') ~* '(https?:|www\.|\.(com|net|org|xyz|info|site|online|top|vip|club|link|me|io|co|id)([^a-z]|$))'
+     or p_nama || ' ' || coalesce(p_alamat, '') ~* '(slot|gacor|togel|maxwin|judi online|sbobet|casino)' then return 'tidak_lengkap'; end if;
   if (select count(*) from public.pendaftaran where waktu > now() - interval '1 hour') >= 30
      or (select count(*) from public.pendaftaran) >= 500 then return 'penuh'; end if;
   insert into public.pendaftaran (nama, telp, alamat, tipe) values (trim(p_nama), t, trim(coalesce(p_alamat, '')), p_tipe)
