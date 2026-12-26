@@ -35,6 +35,8 @@ h(no, pemeriksaan, masalah) as (
   union all select 5, 'Pengurus tepat tiga orang', (select case when count(*) <> 3 then count(*) || ' orang' end from public.akun where peran = 'pengurus')
   union all select 6, 'Tidak ada akun login tak dikenal', (select string_agg(u.email::text, ', ') from auth.users u where not exists (select 1 from public.akun a where a.user_id = u.id))
   union all select 7, 'Riwayat perubahan mencatat', (select case when count(*) = 0 then 'belum dipasang, jalankan 8-riwayat.sql' end from pg_trigger where tgname = 'data_riwayat' and tgenabled <> 'D')
+  union all select 9, 'Semua pengurus memakai kode', (select string_agg(a.login, ', ') from public.akun a where a.peran = 'pengurus'
+      and not exists (select 1 from auth.mfa_factors m where m.user_id = a.user_id and m.status = 'verified'))
   union all select 8, 'Tidak ada iklan judi atau tautan di data', (select string_agg(kol || ' ' || id, ', ') from public.data where isi::text ~* '(slot|gacor|togel|maxwin|judi online|sbobet|casino|https?:|www[.]|<script)')
 )
 select pemeriksaan, case when masalah is null then 'AMAN' else 'PERIKSA' end as hasil, coalesce(masalah, '') as keterangan from h

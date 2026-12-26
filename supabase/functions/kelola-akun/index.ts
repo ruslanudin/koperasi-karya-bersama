@@ -30,6 +30,15 @@ function sandiAcak(): string {
   return s;
 }
 
+// Tingkat login di dalam token. Tokennya sudah diperiksa getUser sebelum ini dipakai.
+function tingkat(token: string): string {
+  try {
+    return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).aal ?? "";
+  } catch {
+    return "";
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
@@ -39,6 +48,7 @@ Deno.serve(async (req: Request) => {
     if (!user) return jawab({ galat: "Silakan masuk lagi." }, 401);
     const { data: saya } = await sb.from("akun").select("peran").eq("user_id", user.id).maybeSingle();
     if (saya?.peran !== "pengurus") return jawab({ galat: "Hanya pengurus yang bisa mengelola akun." }, 403);
+    if (tingkat(token) !== "aal2") return jawab({ galat: "Keluar, lalu masuk lagi dengan kode dari aplikasi Authenticator." }, 403);
 
     const { aksi, ids } = await req.json();
     if (!["buat", "reset", "cabut"].includes(aksi) || !Array.isArray(ids) || !ids.length || ids.length > 20 || ids.some((i) => typeof i !== "string")) {

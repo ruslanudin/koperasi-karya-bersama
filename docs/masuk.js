@@ -48,11 +48,31 @@ function halamanMasuk(ket=''){
   if(error){g.textContent=error.code==='invalid_credentials'?'Nomor anggota atau kata sandi salah.':error.status===429?'Terlalu banyak percobaan. Tunggu beberapa menit.':'Belum bisa masuk. Periksa koneksi lalu coba lagi.';b.disabled=false}
   else masuk()}}
 
+/* ---------- pengurus: kode 6 angka dari aplikasi Authenticator ---------- */
+let lewati=false;
+const formKode=(t,isi,tb,x='')=>`<form id="fkode" class="zone masuk"><h2>${t}</h2>${isi}<label>Kode 6 angka<input id="k_1" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456"></label><p id="k_g" class="bad" role="alert"></p><button class="u">${tb}</button>${x}<button type="button" id="k_k">Keluar</button></form>`;
+function pasangKode(faktor){$('k_k').onclick=()=>sb.auth.signOut({scope:'local'}).catch(()=>{}).then(()=>location.reload());$('k_1').focus();
+ $('fkode').onsubmit=async e=>{e.preventDefault();const g=$('k_g'),b=e.target.querySelector('.u'),k=val('k_1').replace(/\D/g,'');g.textContent='';if(k.length!==6){g.textContent='Isi 6 angka yang tampil di aplikasi Authenticator.';return}b.disabled=true;
+  let error;for(const f of faktor){({error}=await sb.auth.mfa.challengeAndVerify({factorId:f,code:k}).catch(x=>({error:x})));if(!error)break}
+  if(!error)return masuk();g.textContent=error.code==='mfa_verification_failed'||error.status===422?'Kode salah atau sudah berganti. Isi kode yang sekarang tampil. Kalau terus gagal, samakan jam HP dengan waktu otomatis.':error.status===429?'Terlalu banyak percobaan. Tunggu beberapa menit.':'Kode belum bisa diperiksa. Periksa koneksi lalu coba lagi.';$('k_1').value='';$('k_1').focus();b.disabled=false}}
+/* true bila sudah boleh masuk; selain itu menampilkan layar kode */
+async function kodePengurus(akun){const gagalKode=t=>{$('main').innerHTML=`<div class="zone"><p>${t}</p><div class="row"><button class="u" id="ulang">Coba lagi</button></div></div>`;$('ulang').onclick=masuk;return false};
+ const lv=await sb.auth.mfa.getAuthenticatorAssuranceLevel().catch(x=>({error:x})),ls=await sb.auth.mfa.listFactors().catch(x=>({error:x}));if(lv.error||ls.error)return gagalKode('Kode pengurus belum bisa diperiksa. Periksa koneksi.');
+ const ada=(ls.data.totp||[]).filter(f=>f.status==='verified');if(ada.length&&lv.data.currentLevel==='aal2')return true;$('info').innerHTML='';
+ if(ada.length){$('main').innerHTML=formKode('Kode pengurus','<p>Buka aplikasi Authenticator di HP Anda, lalu isi kode untuk Koperasi Karya Bersama.</p>','Masuk','<p class="mut">HP hilang atau aplikasinya terhapus? Hubungi pengelola web koperasi.</p>');pasangKode(ada.map(f=>f.id));return false}
+ for(const f of ls.data.all||[])if(f.status!=='verified')await sb.auth.mfa.unenroll({factorId:f.id}).catch(()=>{});
+ const wajib=(await sb.rpc('kode_wajib').then(x=>x,x=>({error:x}))).data===true,{data,error}=await sb.auth.mfa.enroll({factorType:'totp',issuer:'Koperasi Karya Bersama',friendlyName:'Pengurus '+Date.now()}).catch(x=>({error:x}));
+ if(error){if(!wajib){lewati=true;pesan('Kode pengurus belum bisa dipasang.');return true}return gagalKode(/not_enabled|disabled/.test(error.code||'')?'Kode belum diizinkan di Supabase. Nyalakan TOTP di Authentication, Multi-Factor.':'Kode belum bisa dipasang. Periksa koneksi.')}
+ $('main').innerHTML=formKode('Pasang kode pengurus',`<p>Akun pengurus bisa mengubah data keuangan, jadi perlu dua kunci: kata sandi dan kode dari HP Anda.</p><ol class="cara"><li>Pasang <b>Google Authenticator</b> di HP.</li><li>Tekan tanda tambah, lalu pindai gambar ini.</li><li>Isi 6 angka yang muncul.</li></ol><img id="k_qr" alt="Kode QR untuk aplikasi Authenticator" width="200" height="200"><p>Membuka web ini di HP yang sama? <a id="k_app">Buka di Authenticator</a>, atau masukkan kunci ini:</p><p><code id="k_kunci"></code></p><p class="mut">Tulis kunci itu di kertas dan simpan di tempat aman. Kalau HP hilang, kunci itu bisa dipakai di HP baru. Jangan memotret atau mengirimnya ke siapa pun.</p>`,'Pasang dan masuk',wajib?'':'<button type="button" id="k_nanti">Nanti saja</button>');
+ const svg=String(data.totp.qr_code).replace(/^data:image\/svg\+xml;utf-8,/,'');$('k_qr').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);$('k_qr').onerror=()=>$('k_qr').hidden=true;$('k_kunci').textContent=data.totp.secret.replace(/(.{4})(?=.)/g,'$1 ');if(/^otpauth:\/\/totp\//.test(data.totp.uri))$('k_app').href=data.totp.uri;
+ pasangKode([data.id]);if($('k_nanti'))$('k_nanti').onclick=()=>{lewati=true;masuk()};return false}
+
 async function masuk(){if(jalan)return;const{data:{session}}=await sb.auth.getSession();if(!session)return depan();
  $('main').innerHTML='<p>Memuat data…</p>';
  const{data,error}=await sb.from('akun').select('peran,anggota_id,login').eq('user_id',session.user.id).maybeSingle();
  if(error){$('main').innerHTML='<div class="zone"><p>Data belum bisa dibuka. Periksa koneksi.</p><div><button class="u" id="ulang">Coba lagi</button></div></div>';$('ulang').onclick=masuk;return}
  if(!data){await sb.auth.signOut();ketMasuk='Akun ini belum disambungkan ke data koperasi. Hubungi pengurus.';tampil='';location.hash==='#masuk'?depan():location.hash='masuk';return}
+ if(data.peran==='pengurus'&&!lewati&&!await kodePengurus(data))return;
  saya=data;jalan=true;history.replaceState(null,'',location.pathname);
  $('akunku').innerHTML='<button data-f="gantiSandi">Ganti kata sandi</button><button data-f="keluarAkun">Keluar</button>';
  saya.peran==='pengurus'?bukaPengurus():bukaAnggota()}

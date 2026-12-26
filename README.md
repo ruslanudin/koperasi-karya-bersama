@@ -54,6 +54,7 @@ Supaya ada ikon di layar HP, buka alamatnya di Chrome atau Safari lalu pilih **T
 - `RAHASIA-data-awal.sql` dan daftar kata sandi berisi data pribadi. Jangan diunggah ke GitHub.
 - Pemilik proyek Supabase bisa melihat dan mengubah semua data. Simpan akunnya baik-baik dan nyalakan verifikasi dua langkah.
 - Paket gratis Supabase berhenti sementara kalau jarang dipakai. Jalankan `supabase/3-detak.sql` sekali, lalu workflow **Jaga Supabase tetap aktif** memanggil database setiap hari. GitHub mematikan jadwal ini kalau repo tidak berubah selama 60 hari; nyalakan lagi di tab **Actions**.
+- Pengurus masuk dengan kata sandi dan kode Authenticator. Aturannya di `supabase/10-kode-pengurus.sql`, termasuk cara mengganti HP yang hilang.
 - Unduh cadangan data sebulan sekali dari menu **Setelan**.
 - Jalankan `supabase/9-keamanan.sql` kapan saja untuk memeriksa keamanan database. Workflow **Periksa keamanan** memeriksa web setiap hari dan mengirim email kalau ada yang berubah tanpa izin.
 - Setelah versi ini dipakai, berhenti mencatat di versi Claude supaya datanya tidak bercabang.
