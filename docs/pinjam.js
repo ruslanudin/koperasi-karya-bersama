@@ -33,7 +33,7 @@ const PUTUS='Belum tersimpan. Periksa koneksi lalu coba lagi.';
 async function panggil(f,a){const{data,error}=await sb.rpc(f,a).then(x=>x,x=>({error:x}));return error?PUTUS:['terkirim','tersimpan','batal'].includes(data)?'':KATA[data]||PUTUS}
 async function muat(){const{data,error}=await sb.from('pengajuan').select('id,anggota_id,jumlah,kali,perlu,darurat,waktu,status,ok_jumlah,ok_kali,alasan,putus,oleh_nama').order('waktu').then(x=>x,x=>({error:x}));
  const belum=error&&/42P01|PGRST205/.test(error.code||'');galat=!!error&&!belum;if(!error){AJ=data;ada=true}else if(belum)ada=false;
- if((ada||pengurus)&&!V.ajuan&&(pengurus||kop(S.anggota[0]))){const u=Object.entries(V);for(const k in V)delete V[k];for(const[k,n]of u){V[k]=n;if(k===(pengurus?'pinjaman':'beranda'))V.ajuan=pengurus?'Pengajuan pinjaman':'Ajukan pinjaman'}}
+ if((ada||pengurus)&&!V.ajuan&&(pengurus||kop(S.anggota[0]))){const u=Object.entries(V);for(const k in V)delete V[k];for(const[k,n]of u){V[k]=n;if(k===(pengurus?'pinjaman':V.bayar||u.some(x=>x[0]==='bayar')?'bayar':'beranda'))V.ajuan=pengurus?'Pengajuan pinjaman':'Ajukan pinjaman'}}
  if(status==='siap'&&!dlg.open)render()}
 const hari=w=>tgl(iso(new Date(w))),keper=q=>(q.darurat?'<b class="bad">Darurat</b>. ':'')+esc(q.perlu);
 const hitung=(po,n)=>{const j=jadwal({tgl:kini(),pokok:po,tenor:n,bunga:st('bunga')}),b=jml(j,r=>r.jasa);return{b,total:po+b,ang:j[0].pokok+j[0].jasa,pf:provisi(po)}};

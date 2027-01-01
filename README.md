@@ -40,6 +40,10 @@ Untuk riwayat siapa mengubah apa, jalankan `supabase/8-riwayat.sql`. Hasilnya ad
 
 Supaya anggota bisa mengajukan pinjaman dari akunnya, jalankan `supabase/11-pengajuan.sql`. Urutannya ada di menu **Pengajuan pinjaman**, dan aturannya bisa diubah di **Setelan**.
 
+Supaya anggota bisa mengirim bukti bayar dari akunnya, jalankan `supabase/12-bukti-bayar.sql`. Pengurus memeriksanya di menu **Bukti bayar**; setelah diterima, iuran dan angsurannya tercatat sendiri. Isi nomor rekening di **Setelan** supaya tampil di halaman anggota.
+
+Untuk pemberitahuan gratis lewat Telegram, jalankan `supabase/13-telegram.sql`, lalu buka **Setelan**, bagian **Pemberitahuan Telegram**, dan ikuti petunjuknya. Kunci bot hanya diisi di sana, jangan pernah di GitHub.
+
 Untuk laporan bulanan yang dilihat semua anggota, jalankan `supabase/7-laporan-tanggal-28.sql`. Laporan tampil otomatis setiap tanggal 28. Pengingat pembayaran ada di menu **Pengingat** mulai tanggal 16.
 
 ## 5. Buka untuk anggota
@@ -68,6 +72,7 @@ Supaya ada ikon di layar HP, buka alamatnya di Chrome atau Safari lalu pilih **T
 | `docs/aplikasi.js` | pembukuan, laporan, dan formulir |
 | `docs/masuk.js` | login, tampilan anggota, dan akun |
 | `docs/pinjam.js` | pengajuan pinjaman dan urutannya |
+| `docs/bayar.js` | bukti bayar dan sambungan Telegram |
 | `docs/konfigurasi.js` | alamat dan kunci Supabase |
 | `supabase/1-skema.sql` | tabel dan aturan siapa boleh melihat apa |
 | `supabase/2-pengurus.sql` | penunjukan tiga pengurus |
