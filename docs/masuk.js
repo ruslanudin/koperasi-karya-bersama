@@ -3,7 +3,7 @@
 {
 const K=window.KONFIG||{},siap=/^https:\/\//.test(K.url||'')&&!/ISI/.test(K.kunci||'ISI');
 const sb=siap?window.supabase.createClient(K.url,K.kunci):null;
-let saya=null,jalan=false,AK=[],HASIL=[],DF=[],LP=null,lpBuka='';
+let saya=null,jalan=false,AK=[],HASIL=[],DF=[],LP=null,lpBuka='',PJ=null;
 
 /* ---------- halaman depan ---------- */
 const D=window.DEPAN,MENU=[['beranda','Beranda'],['layanan','Layanan'],['simulasi','Simulasi pinjaman'],['bergabung','Cara bergabung']];
@@ -94,9 +94,9 @@ function unduh({filename,data}){const u=URL.createObjectURL(new Blob([data])),a=
 function bukaPengurus(){window.claude={use:async n=>n==='db'?simpanan2:n==='downloads'?{save:unduh}:n==='user'?{canEdit:async()=>true}:null};
  const s=V.setelan;delete V.setelan;V.ingat='Pengingat';T.ingat=tampilIngat;V.terbit='Laporan anggota';V.akun='Akun anggota';V.riwayat='Riwayat';T.riwayat=tampilRiwayat;V.setelan=s;T.akun=tampilAkun;T.terbit=tampilTerbit;window.PERINGATAN=()=>{const h=[],b=bulanSelesai()[0];if(LP?.isi&&!LP.lama&&b&&!LP.isi.some(x=>x.bulan===b))h.push('Laporan '+bulanNama(b)+' belum tampil untuk anggota. Buka menu Laporan anggota.');
   if(LP&&(LP.galat||LP.lama))h.push('Laporan otomatis tanggal 28 belum aktif. Jalankan supabase/7-laporan-tanggal-28.sql di SQL Editor.');
-  if(+kini().slice(8)>=TGL_INGAT){const n=daftarIngat().filter(x=>!x.kirim).length;if(n)h.push('Pengingat '+namaBulan(kini().slice(0,7))+' belum dikirim ke '+n+' orang. Buka menu Pengingat.')}return h};const ke=X.ke;X.ke=a=>{lpBuka='';ke(a);if(a==='akun'||a==='anggota')muatAkun();if(a==='terbit')muatLaporan();if(a==='riwayat'){RW=null;rwNama=rwOrang='';muatRiwayat()}};
+  if(+kini().slice(8)>=TGL_INGAT){const n=daftarIngat().filter(x=>!x.kirim).length;if(n)h.push('Pengingat '+namaBulan(kini().slice(0,7))+' belum dikirim ke '+n+' orang. Buka menu Pengingat.')}const aj=PJ?.menunggu();if(aj)h.push(aj+' pengajuan pinjaman menunggu keputusan. Buka menu Pengajuan pinjaman.');return h};const ke=X.ke;X.ke=a=>{lpBuka='';ke(a);if(a==='akun'||a==='anggota')muatAkun();if(a==='terbit')muatLaporan();if(a==='riwayat'){RW=null;rwNama=rwOrang='';muatRiwayat()}};
  const TS=T.setelan;T.setelan=()=>TS()+'<section class="zone"><h3>Cadangan data</h3><p>Unduh semua data koperasi sebulan sekali dan simpan di tempat yang hanya bisa dibuka pengurus. Berkasnya berisi data pribadi, jadi jangan dikirim ke grup.</p><div><button data-f="cadangan">Unduh cadangan</button></div></section>';
- jagaDiam();mulai();muatLaporan();
+ PJ=pasangPengajuan({sb,saya,noWa});jagaDiam();mulai();muatLaporan();
  let j;sb.channel('data-koperasi').on('postgres_changes',{event:'*',schema:'public',table:'data'},()=>{clearTimeout(j);j=setTimeout(muatDiam,400)}).subscribe();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&jalan)muatDiam()})}
 
@@ -147,7 +147,7 @@ Object.assign(X,{
  buatSemua(_,b){const p=new Set(AK.map(a=>a.anggota_id));kelola('buat',S.anggota.filter(a=>a.aktif!==false&&!p.has(a.id)).map(a=>a.id),b)},
  unduhSandi(){const c=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';unduh({filename:'Akun anggota koperasi.csv',data:'\ufeffNama;Nomor anggota;Kata sandi\r\n'+HASIL.filter(h=>h.sandi).map(h=>[h.nama,h.login,h.sandi].map(c).join(';')).join('\r\n')})},
  tutupSandi(){HASIL=[];render()},
- cadangan(){unduh({filename:'RAHASIA-cadangan-koperasi-'+kini()+'.json',data:JSON.stringify({dibuat:new Date().toISOString(),...isiDb},null,1)});pesan('Cadangan diunduh. Simpan di tempat aman.')},
+ cadangan(){unduh({filename:'RAHASIA-cadangan-koperasi-'+kini()+'.json',data:JSON.stringify({dibuat:new Date().toISOString(),...isiDb,pengajuan:PJ?.semua()||[]},null,1)});pesan('Cadangan diunduh. Simpan di tempat aman.')},
  async keluarAkun(){await sb.auth.signOut({scope:'local'}).catch(()=>{});location.reload()},
  gantiSandi(){rincian('Ganti kata sandi',`<form id="fsandi" class="bd" style="padding:0"><label>Kata sandi baru<input id="g_1" type="password" autocomplete="new-password" minlength="${minSandi()}"><small>Paling sedikit ${minSandi()} huruf atau angka. Jangan pakai nama, nomor anggota, atau tanggal lahir.</small></label><label>Ulangi kata sandi baru<input id="g_2" type="password" autocomplete="new-password"></label><p id="g_g" class="bad" role="alert"></p><div><button class="u">Simpan kata sandi</button></div></form>`,'');
   $('fsandi').onsubmit=async e=>{e.preventDefault();const a=$('g_1').value,g=$('g_g');g.textContent='';if(a.length<minSandi()){g.textContent='Kata sandi paling sedikit '+minSandi()+' huruf atau angka.';return}if(mudah(a)){g.textContent='Kata sandi ini mudah ditebak. Pakai gabungan beberapa kata dan angka yang tidak berhubungan.';return}if(a!==$('g_2').value){g.textContent='Kedua kata sandi tidak sama.';return}
@@ -197,7 +197,7 @@ const AK_RW={tambah:'Menambah',ubah:'Mengubah',hapus:'Menghapus',awal:'Terakhir 
  nilaiRw=(k,v)=>v===undefined||v===null||v===''?'(kosong)':typeof v==='boolean'?(v?'Ya':'Tidak'):k==='anggota'?nm(v):k==='simp'?NS[v]||v:k==='bulan'&&/^\d{4}-\d\d$/.test(v)?namaBulan(v):(k==='tgl'||k==='jt')&&/^\d{4}-\d\d-\d\d$/.test(v)?tgl(v):['kas','ke','akun','debit','kredit'].includes(k)?AKUN[v]||v:k==='tipe'?(v==='sosial'?'Dana sosial saja':'Anggota koperasi'):UANG_RW.has(k)&&!isNaN(v)?rp(num(v)):typeof v==='object'?Object.entries(v).map(([a,b])=>(NF[a]||a)+' '+(typeof b==='object'?JSON.stringify(b):b)).join(', '):String(v);
 function namaRw(x){const d=x.baru||x.lama;try{return x.kol==='anggota'?'Data anggota, '+(d.nama||''):x.kol==='pinjaman'?'Pinjaman '+rp(d.pokok)+', '+nm(d.anggota):x.kol==='setelan'?(x.data_id==='umum'?'Setelan':'Pembagian SHU'):uraian(d)+(d.jumlah?', '+rp(d.jumlah):d.jenis==='angsur'?', '+rp(num(d.pokok)+num(d.jasa)+num(d.denda)):'')}catch{return KOL_RW[x.kol]||'Transaksi'}}
 /* beda dua keadaan: [bagian, sebelum, sesudah] */
-function bedaRw(x){const a=x.lama||{},b=x.baru||{},h=[];for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(['id','dibuat','L','d'].includes(k)||JSON.stringify(urutK(a[k]))===JSON.stringify(urutK(b[k])))continue;
+function bedaRw(x){const a=x.lama||{},b=x.baru||{},h=[];for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(['id','dibuat','L','d','pengajuan'].includes(k)||JSON.stringify(urutK(a[k]))===JSON.stringify(urutK(b[k])))continue;
   if(k==='rincian'){const m=l=>new Map((l||[]).map(r=>[r.anggota,r])),p=m(a.rincian),q=m(b.rincian),is=r=>r?Object.entries(r).filter(([f,v])=>f!=='anggota'&&f!=='d'&&typeof v==='number'&&v).map(([f,v])=>(NF[f]||f)+' '+rp(v)).join(', ')||'-':'(tidak ada)';for(const i of new Set([...p.keys(),...q.keys()]))if(is(p.get(i))!==is(q.get(i)))h.push([nm(i),is(p.get(i)),is(q.get(i))])}
   else h.push([NF[k]||k,x.lama?nilaiRw(k,a[k]):'',x.baru?nilaiRw(k,b[k]):''])}return h}
 function tampilRiwayat(){const K='<h2>Riwayat perubahan</h2>';if(!RW)return K+'<p>Memuat…</p>';
@@ -226,7 +226,7 @@ async function bukaAnggota(){boleh=false;window.PESAN_TAMU='Data pribadi di sini
  const ambil=async()=>{const{data,error}=await sb.rpc('data_saya');if(error)throw error;if(!data?.anggota){$('main').innerHTML='<div class="zone"><p>Data Anda belum ditemukan. Hubungi pengurus koperasi.</p></div>';return}
   S={anggota:[data.anggota],pinjaman:data.pinjaman,transaksi:data.transaksi,setelan:data.setelan};status='siap';render()};
  const coba=()=>ambil().catch(()=>{$('main').innerHTML='<div class="zone"><p>Data belum bisa dibuka. Periksa koneksi.</p><div><button class="u" id="ulang">Coba lagi</button></div></div>';$('ulang').onclick=coba});
- await coba();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dlg.open)ambil().catch(()=>{})})}
+ await coba();if(status==='siap')PJ=pasangPengajuan({sb,saya,noWa});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dlg.open&&!$('j_jumlah')?.value&&!$('j_perlu')?.value)ambil().catch(()=>{})})}
 function tampilSaya(){const a=S.anggota[0],s=simpanan(a.id),pj=S.pinjaman.map(p=>[p,stat(p)]).sort((x,y)=>(y[1].sisa>0)-(x[1].sisa>0)||(x[0].tgl<y[0].tgl?1:-1)),jn=kop(a)?BULANAN:['sosial'];P={dari:kini().slice(0,4)+'-01-01',sampai:kini()};
  const rk=jn.map(k=>[k,L.rekap(k)]).map(([k,d])=>[k,d.kol,d.bag[0][0]]),bln=[...new Set(rk.flatMap(x=>x[1].slice(1,-2)))].sort((x,y)=>BLN.indexOf(x)-BLN.indexOf(y)),kw=kewajiban(a),tg=jml(kw.r.filter(x=>x.iuran&&x.t!=='Uang pokok'),x=>x.n),bs=pj.map(([p,x])=>x.sisa>0?Math.max(0,jml(x.jd,r=>r.jasa)-jml(x.by,t=>t.jasa)):0),telat=pj.some(x=>x[1].sisa>0&&x[1].telat),pk=kop(a)&&!s.pokok?st('pokok')||0:0;
  return`<h2>${esc(a.nama)}</h2><p class="mut">${kop(a)?'Anggota koperasi':'Peserta dana sosial, non-koperasi'}, nomor ${esc(a.no||'-')}</p>

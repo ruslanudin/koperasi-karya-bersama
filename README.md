@@ -38,6 +38,8 @@ Lalu jalankan `supabase/5-aturan-provisi.sql` untuk aturan profisi 1%.
 
 Untuk riwayat siapa mengubah apa, jalankan `supabase/8-riwayat.sql`. Hasilnya ada di menu **Riwayat**.
 
+Supaya anggota bisa mengajukan pinjaman dari akunnya, jalankan `supabase/11-pengajuan.sql`. Urutannya ada di menu **Pengajuan pinjaman**, dan aturannya bisa diubah di **Setelan**.
+
 Untuk laporan bulanan yang dilihat semua anggota, jalankan `supabase/7-laporan-tanggal-28.sql`. Laporan tampil otomatis setiap tanggal 28. Pengingat pembayaran ada di menu **Pengingat** mulai tanggal 16.
 
 ## 5. Buka untuk anggota
@@ -65,6 +67,7 @@ Supaya ada ikon di layar HP, buka alamatnya di Chrome atau Safari lalu pilih **T
 |---|---|
 | `docs/aplikasi.js` | pembukuan, laporan, dan formulir |
 | `docs/masuk.js` | login, tampilan anggota, dan akun |
+| `docs/pinjam.js` | pengajuan pinjaman dan urutannya |
 | `docs/konfigurasi.js` | alamat dan kunci Supabase |
 | `supabase/1-skema.sql` | tabel dan aturan siapa boleh melihat apa |
 | `supabase/2-pengurus.sql` | penunjukan tiga pengurus |

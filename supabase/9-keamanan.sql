@@ -31,7 +31,7 @@ h(no, pemeriksaan, masalah) as (
   union all select 3, 'Umum hanya bisa mendaftar', (select string_agg(proname, ', ') from f where has_function_privilege('anon', oid, 'execute') and proname not in ('daftar', 'detak'))
   union all select 4, 'Tidak ada aturan akses asing', (select string_agg(policyname, ', ') from pg_policies where schemaname = 'public' and policyname not in (
       'lihat akun sendiri atau pengurus', 'pengurus mengelola data', 'pengurus melihat pendaftaran', 'pengurus menghapus pendaftaran',
-      'semua anggota melihat laporan', 'pengurus menambah laporan', 'pengurus memperbarui laporan', 'pengurus menarik laporan', 'pengurus membaca riwayat'))
+      'semua anggota melihat laporan', 'pengurus menambah laporan', 'pengurus memperbarui laporan', 'pengurus menarik laporan', 'pengurus membaca riwayat', 'lihat pengajuan sendiri atau pengurus'))
   union all select 5, 'Pengurus tepat tiga orang', (select case when count(*) <> 3 then count(*) || ' orang' end from public.akun where peran = 'pengurus')
   union all select 6, 'Tidak ada akun login tak dikenal', (select string_agg(u.email::text, ', ') from auth.users u where not exists (select 1 from public.akun a where a.user_id = u.id))
   union all select 7, 'Riwayat perubahan mencatat', (select case when count(*) = 0 then 'belum dipasang, jalankan 8-riwayat.sql' end from pg_trigger where tgname = 'data_riwayat' and tgenabled <> 'D')
