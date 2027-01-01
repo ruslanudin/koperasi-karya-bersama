@@ -94,13 +94,14 @@ function unduh({filename,data}){const u=URL.createObjectURL(new Blob([data])),a=
 function bukaPengurus(){window.claude={use:async n=>n==='db'?simpanan2:n==='downloads'?{save:unduh}:n==='user'?{canEdit:async()=>true}:null};
  const s=V.setelan;delete V.setelan;V.ingat='Pengingat';T.ingat=tampilIngat;V.terbit='Laporan anggota';V.akun='Akun anggota';V.riwayat='Riwayat';T.riwayat=tampilRiwayat;V.setelan=s;T.akun=tampilAkun;T.terbit=tampilTerbit;window.PERINGATAN=()=>{const h=[],b=bulanSelesai()[0];if(LP?.isi&&!LP.lama&&b&&!LP.isi.some(x=>x.bulan===b))h.push('Laporan '+bulanNama(b)+' belum tampil untuk anggota. Buka menu Laporan anggota.');
   if(LP&&(LP.galat||LP.lama))h.push('Laporan otomatis tanggal 28 belum aktif. Jalankan supabase/7-laporan-tanggal-28.sql di SQL Editor.');
-  if(+kini().slice(8)>=TGL_INGAT){const n=daftarIngat().filter(x=>!x.kirim).length;if(n)h.push('Pengingat '+namaBulan(kini().slice(0,7))+' belum dikirim ke '+n+' orang. Buka menu Pengingat.')}return h};const ke=X.ke;X.ke=a=>{lpBuka='';ke(a);if(a==='akun')muatAkun();if(a==='terbit')muatLaporan();if(a==='riwayat'){RW=null;rwNama=rwOrang='';muatRiwayat()}};
+  if(+kini().slice(8)>=TGL_INGAT){const n=daftarIngat().filter(x=>!x.kirim).length;if(n)h.push('Pengingat '+namaBulan(kini().slice(0,7))+' belum dikirim ke '+n+' orang. Buka menu Pengingat.')}return h};const ke=X.ke;X.ke=a=>{lpBuka='';ke(a);if(a==='akun'||a==='anggota')muatAkun();if(a==='terbit')muatLaporan();if(a==='riwayat'){RW=null;rwNama=rwOrang='';muatRiwayat()}};
  const TS=T.setelan;T.setelan=()=>TS()+'<section class="zone"><h3>Cadangan data</h3><p>Unduh semua data koperasi sebulan sekali dan simpan di tempat yang hanya bisa dibuka pengurus. Berkasnya berisi data pribadi, jadi jangan dikirim ke grup.</p><div><button data-f="cadangan">Unduh cadangan</button></div></section>';
  jagaDiam();mulai();muatLaporan();
  let j;sb.channel('data-koperasi').on('postgres_changes',{event:'*',schema:'public',table:'data'},()=>{clearTimeout(j);j=setTimeout(muatDiam,400)}).subscribe();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&jalan)muatDiam()})}
 
 /* ---------- pengurus: akun anggota ---------- */
+const nomorTolak=[];nomorLain=()=>[...AK.map(a=>[a.login,a.anggota_id]),...nomorTolak];
 async function muatAkun(){const{data,error}=await sb.from('akun').select('anggota_id,peran,login');if(error)return pesan('Daftar akun belum bisa dibuka.');AK=data;DF=(await sb.from('pendaftaran').select('id,nama,telp,alamat,tipe,waktu').order('waktu')).data||[];if(view==='akun')render()}
 /* penyaring daftar akun: status, keanggotaan, urutan; pencarian memakai kotak #cari */
 const AKF={st:'',tp:'',ur:'no'},urutNo=(a,b)=>String(a.no||'~').localeCompare(String(b.no||'~'),'id',{numeric:true})||a.nama.localeCompare(b.nama);
@@ -117,7 +118,7 @@ function tampilAkun(){const punya=Object.fromEntries(AK.map(a=>[a.anggota_id,a])
  (HASIL.length?`<section class="zone"><h3>Kata sandi baru</h3><p>Catat atau unduh sekarang. Kata sandi ini tidak bisa ditampilkan lagi.</p><table><thead><tr><th>Nama</th><th>Nomor</th><th>Kata sandi</th></tr></thead><tbody>${HASIL.map(h=>`<tr><td>${esc(h.nama)}</td><td>${esc(h.login||'')}</td><td>${h.galat?`<span class="bad">${esc(h.galat)}</span>`:`<code>${esc(h.sandi)}</code>`}</td></tr>`).join('')}</tbody></table><div class="row"><button class="u" data-f="unduhSandi">Unduh daftar</button><button data-f="tutupSandi">Sudah dicatat</button></div></section>`:'')+
  daftarAkun(o,punya)}
 async function kelola(aksi,ids,b){if(b)b.disabled=true;const h=[];try{for(let i=0;i<ids.length;i+=10){if(ids.length>10)pesan('Memproses '+Math.min(i+10,ids.length)+' dari '+ids.length+' akun.');
-  const{data,error}=await sb.functions.invoke('kelola-akun',{body:{aksi,ids:ids.slice(i,i+10)}});if(error)throw error;h.push(...data.hasil)}}
+  const{data,error}=await sb.functions.invoke('kelola-akun',{body:{aksi,ids:ids.slice(i,i+10)}});if(error)throw error;h.push(...data.hasil.map(x=>{if(!/already|registered/i.test(x.galat||''))return x;const no=angg(x.id)?.no;nomorTolak.push([no,'']);return{...x,bentrok:1,galat:`Nomor ${no} sudah dipakai akun lain. Di menu Anggota, ubah nomornya menjadi ${nomorBaru()}, lalu buat akunnya lagi.`}}))}}
  catch{pesan('Sebagian atau semua akun belum diproses. Pastikan fungsi kelola-akun sudah dipasang, lalu coba lagi.')}
  if(aksi==='cabut'){if(h[0]?.dicabut)pesan('Akun dicabut.');else if(h[0]?.galat)pesan(h[0].galat)}else HASIL=[...h,...HASIL];if(b)b.disabled=false;await muatAkun();if(h.length&&aksi!=='cabut')scrollTo(0,0)}
 /* nama yang mirip: huruf besar kecil, spasi, gelar, dan salah ketik satu dua huruf diabaikan */
@@ -134,8 +135,9 @@ Object.assign(X,{
  terimaPilih(id,b){const v=$('tl_lain').value;if(!v)return $('tl_lain').focus();X.terimaLama(id+'|'+v,b)},
  async terimaLama(q,b){const[id,aid]=q.split('|'),d=DF.find(x=>x.id===id),lama=angg(aid);if(!d||!lama)return;b.disabled=true;
   try{const{id:_,...isi}=lama;if((!isi.telp&&d.telp)||(!isi.alamat&&d.alamat))await tulis('anggota',aid,{...isi,telp:isi.telp||d.telp,alamat:isi.alamat||d.alamat});tutup();await kelola('buat',[aid]);if(HASIL.find(h=>h.id===aid&&h.sandi)){const{error}=await hapusDf(id);if(error)throw error;await muatAkun()}}catch(e){gagal(e);b.disabled=false}},
- async terimaBaru(id,b){const d=DF.find(x=>x.id===id);if(!d)return;b.disabled=true;if(dlg.open)tutup();const a='d'+id.replace(/-/g,'').slice(0,16),no=String(Math.max(0,...S.anggota.map(x=>+x.no||0))+1).padStart(3,'0');
-  try{if(!angg(a))await tulis('anggota',a,{nama:d.nama,no,tipe:d.tipe,telp:d.telp,alamat:d.alamat,tgl:kini(),aktif:true,belum:false,dibuat:Date.now()});const{error}=await hapusDf(id);if(error)throw error;await kelola('buat',[a])}catch(e){gagal(e);b.disabled=false}},
+ async terimaBaru(id,b){const d=DF.find(x=>x.id===id);if(!d)return;b.disabled=true;if(dlg.open)tutup();const a='d'+id.replace(/-/g,'').slice(0,16)
+  try{if(!angg(a))await tulis('anggota',a,{nama:d.nama,no:nomorBaru(),tipe:d.tipe,telp:d.telp,alamat:d.alamat,tgl:kini(),aktif:true,belum:false,dibuat:Date.now()});const{error}=await hapusDf(id);if(error)throw error;await kelola('buat',[a]);/* nomornya ternyata masih dipegang login lama: ambil nomor berikutnya */
+   for(let i=0;i<5&&HASIL.find(h=>h.id===a)?.bentrok;i++){const{id:_,...isi}=angg(a);await tulis('anggota',a,{...isi,no:nomorBaru()});HASIL=HASIL.filter(h=>h.id!==a);await kelola('buat',[a])}}catch(e){gagal(e);b.disabled=false}},
  tolak(id){const d=DF.find(x=>x.id===id);rincian('Tolak pendaftaran '+d.nama,'<p>Data pendaftaran ini dihapus dan orangnya tidak menjadi anggota.</p>',`<button class="x" data-f="tolakYa" data-a="${esc(id)}">Tolak dan hapus</button>`)},
  async tolakYa(id){tutup();const{error}=await hapusDf(id);error?pesan('Belum terhapus. Coba lagi.'):pesan('Pendaftaran ditolak.');muatAkun()},
  buatAkun:(a,b)=>kelola('buat',[a],b),resetAkun:(a,b)=>kelola('reset',[a],b),
