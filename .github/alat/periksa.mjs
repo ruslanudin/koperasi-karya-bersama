@@ -2,9 +2,9 @@
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';
 const D='docs',WEB=process.env.WEB,masalah=[];
 const berkas=fs.readdirSync(D,{recursive:true}).filter(f=>fs.statSync(path.join(D,f)).isFile()).map(f=>f.split(path.sep).join('/')).sort();
-const IZIN=new Set(['.nojekyll','aplikasi.js','gaya.css','ikon-180.png','ikon-192.png','ikon-512.png','ikon-maskable-512.png','index.html','konfigurasi.js','manifest.webmanifest','masuk.js','pasang.js','pinjam.js','pratinjau-tautan.jpg','sw.js','versi.js','vendor/plus-jakarta-sans.woff2','vendor/supabase-2.120.0.js','vendor/xlsx-0.18.5.full.min.js']);
+const IZIN=new Set(['.nojekyll','aplikasi.js','bayar.js','gaya.css','ikon-180.png','ikon-192.png','ikon-512.png','ikon-maskable-512.png','index.html','konfigurasi.js','manifest.webmanifest','masuk.js','pasang.js','pinjam.js','pratinjau-tautan.jpg','sw.js','versi.js','vendor/plus-jakarta-sans.woff2','vendor/supabase-2.120.0.js','vendor/xlsx-0.18.5.full.min.js']);
 const VENDOR={'vendor/supabase-2.120.0.js':'41d8bb734a812c41b876a55beb410fe817b5f3910effa2c0cae5199efdd1e474','vendor/xlsx-0.18.5.full.min.js':'c9506197caf809a075b6dee1da0d36fb19da7158ffe8a88e7b0c96c5d8623c99'};
-const HOST=new Set(['ruslanudin.github.io','pyhafbigvcccnxcctyio.supabase.co','wa.me','www.w3.org','abcdefgh.supabase.co']);
+const HOST=new Set(['ruslanudin.github.io','pyhafbigvcccnxcctyio.supabase.co','wa.me','t.me','www.w3.org','abcdefgh.supabase.co']);
 const JUDOL=/\b(slot|gacor|judi|togel|maxwin|scatter|pragmatic|sbobet|casino|kasino|poker|rtp|jackpot|deposit pulsa|bandar|taruhan)\b/i;
 const sha=b=>createHash('sha256').update(b).digest('hex');
 for(const f of berkas){const b=fs.readFileSync(path.join(D,f));if(!IZIN.has(f))masalah.push('Berkas tidak dikenal: '+f);if(VENDOR[f]&&sha(b)!==VENDOR[f])masalah.push('Pustaka berubah: '+f);

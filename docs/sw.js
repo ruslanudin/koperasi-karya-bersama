@@ -1,6 +1,6 @@
 /* Menyimpan berkas tampilan supaya aplikasi cepat terbuka. Data koperasi dari Supabase tidak pernah disimpan di sini. */
 const CADANGAN='koperasi-v1',AWALAN='koperasi-';
-const BERKAS=['./','gaya.css','konfigurasi.js','aplikasi.js','pinjam.js','masuk.js','versi.js','pasang.js','manifest.webmanifest','ikon-192.png','vendor/supabase-2.120.0.js','vendor/plus-jakarta-sans.woff2'];
+const BERKAS=['./','gaya.css','konfigurasi.js','aplikasi.js','pinjam.js','bayar.js','masuk.js','versi.js','pasang.js','manifest.webmanifest','ikon-192.png','vendor/supabase-2.120.0.js','vendor/plus-jakarta-sans.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CADANGAN).then(c=>c.addAll(BERKAS.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(AWALAN)&&x!==CADANGAN).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);
