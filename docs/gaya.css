@@ -92,3 +92,4 @@ dialog.ps[open]{animation:naik .32s cubic-bezier(.2,.8,.2,1)}@keyframes naik{fro
 @media print{#versi{display:none}}
 .pilih ol.cara{list-style:decimal;padding-inline-start:1.4em}.pilih ol.cara li{display:list-item;padding-inline-start:4px}
 #k_qr{background:#fff;padding:10px;border-radius:14px;border:1px solid var(--line);width:220px;height:220px;justify-self:center}#k_kunci{overflow-wrap:anywhere;font-size:16px;letter-spacing:.04em}#k_1{font-size:24px;letter-spacing:.2em;font-variant-numeric:tabular-nums}
+.saring{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;margin-block:14px 6px}.saring label{display:grid;gap:5px;margin:0}
