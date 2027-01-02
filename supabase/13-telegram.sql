@@ -119,11 +119,11 @@ begin
   if tg_op = 'INSERT' then
     select string_agg(distinct case e->>'k' when 'wajib' then 'uang wajib' when 'kdd' then 'Kadeudeuh' when 'sosial' then 'dana sosial' when 'pokok' then 'uang pokok'
              when 'angsur' then 'angsuran pinjaman' else 'profisi' end, ', ') into isi from jsonb_array_elements(new.rincian) e;
-    for o in select t.chat from public.telegram_orang t join public.akun a on a.user_id = t.user_id and a.peran = 'pengurus' loop
+    for o in select t.chat from public.telegram_orang t join public.akun a on a.user_id = t.user_id and a.peran = 'pengurus' and a.anggota_id is distinct from new.anggota_id loop
       perform public.telegram_kirim(o.chat, 'Bukti bayar baru' || chr(10) || nama || chr(10) || rp || ', ' || new.cara || chr(10) || isi || chr(10) || chr(10) || 'Periksa di menu Bukti bayar: ' || web);
     end loop;
   elsif new.status is distinct from old.status and new.status in ('diterima','ditolak') then
-    for o in select t.chat from public.telegram_orang t join public.akun a on a.user_id = t.user_id and a.peran = 'anggota' where a.anggota_id = new.anggota_id loop
+    for o in select t.chat from public.telegram_orang t join public.akun a on a.user_id = t.user_id where a.anggota_id = new.anggota_id loop
       perform public.telegram_kirim(o.chat, case new.status when 'diterima' then 'Pembayaran Anda ' || rp || ' sudah diterima dan dicatat. Terima kasih.'
         else 'Bukti bayar Anda ' || rp || ' belum bisa diterima.' || chr(10) || 'Alasan: ' || new.alasan end || chr(10) || chr(10) || web);
     end loop;

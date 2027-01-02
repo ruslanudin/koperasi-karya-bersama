@@ -46,6 +46,8 @@ Untuk pemberitahuan gratis lewat Telegram, jalankan `supabase/13-telegram.sql`, 
 
 Jalankan `supabase/14-foto-lama.sql` supaya pengurus bisa menghapus foto bukti yang lebih dari 18 bulan dari menu **Bukti bayar**. Catatan pembayarannya tetap ada.
 
+Pengurus mengirim bukti miliknya sendiri di menu **Iuran saya** setelah `supabase/15-bukti-pengurus.sql` dijalankan. Buktinya harus diperiksa pengurus lain.
+
 Untuk laporan bulanan yang dilihat semua anggota, jalankan `supabase/7-laporan-tanggal-28.sql`. Laporan tampil otomatis setiap tanggal 28. Pengingat pembayaran ada di menu **Pengingat** mulai tanggal 16.
 
 ## 5. Buka untuk anggota
