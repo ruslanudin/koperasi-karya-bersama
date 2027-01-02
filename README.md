@@ -44,6 +44,8 @@ Supaya anggota bisa mengirim bukti bayar dari akunnya, jalankan `supabase/12-buk
 
 Untuk pemberitahuan gratis lewat Telegram, jalankan `supabase/13-telegram.sql`, lalu buka **Setelan**, bagian **Pemberitahuan Telegram**, dan ikuti petunjuknya. Kunci bot hanya diisi di sana, jangan pernah di GitHub.
 
+Jalankan `supabase/14-foto-lama.sql` supaya pengurus bisa menghapus foto bukti yang lebih dari 18 bulan dari menu **Bukti bayar**. Catatan pembayarannya tetap ada.
+
 Untuk laporan bulanan yang dilihat semua anggota, jalankan `supabase/7-laporan-tanggal-28.sql`. Laporan tampil otomatis setiap tanggal 28. Pengingat pembayaran ada di menu **Pengingat** mulai tanggal 16.
 
 ## 5. Buka untuk anggota
