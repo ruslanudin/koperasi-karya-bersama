@@ -26,10 +26,10 @@ alter table public.bukti enable row level security;
 revoke all on public.bukti from anon, authenticated;
 grant select on public.bukti to authenticated;
 
--- Nomor data anggota milik akun yang sedang login. Kosong untuk pengurus.
+-- Nomor data anggota milik akun yang sedang login. Pengurus hanya setelah memasukkan kode Authenticator.
 create or replace function public.anggota_saya() returns text
 language sql stable security definer set search_path = '' as $$
-  select anggota_id from public.akun where user_id = auth.uid() and peran = 'anggota'
+  select anggota_id from public.akun where user_id = auth.uid() and (peran = 'anggota' or public.adalah_pengurus())
 $$;
 drop policy if exists "lihat bukti sendiri atau pengurus" on public.bukti;
 create policy "lihat bukti sendiri atau pengurus" on public.bukti for select to authenticated
